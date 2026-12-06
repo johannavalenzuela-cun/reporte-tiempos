@@ -1,0 +1,142 @@
+@import 'primeng/resources/themes/lara-light-indigo/theme.css';
+@import 'primeng/resources/primeng.min.css';
+@import 'primeicons/primeicons.css';
+@import 'primeflex/primeflex.css';
+
+@import 'styles/tokens';
+@import 'styles/primeng';
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  font-family: var(--tc-font);
+  font-size: 1rem;
+  color: var(--tc-text);
+  background: var(--tc-bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0; color: var(--tc-text); font-weight: 700; line-height: 1.25; }
+
+a { color: var(--tc-primary); text-decoration: none; }
+
+// ---- contenedor principal de cada vista (el panel blanco grande) ----
+.panel {
+  background: var(--tc-white);
+  border-radius: 18px;
+  padding: 1.75rem 2rem 2rem;
+  box-shadow: var(--tc-shadow);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.tarjeta {
+  background: var(--tc-white);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--tc-radius);
+  padding: 1.25rem 1.4rem;
+}
+
+.tarjeta-titulo {
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.texto-2 { color: var(--tc-text-2); }
+.texto-3 { color: var(--tc-text-3); }
+
+// ---- formularios ----
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  label { font-weight: 600; font-size: 0.95rem; color: var(--tc-text); }
+  .requerido { color: var(--tc-bad); }
+  .error { color: var(--tc-bad); font-size: 0.86rem; }
+  .ayuda { color: var(--tc-text-3); font-size: 0.86rem; }
+}
+
+.grid-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.1rem 1.25rem;
+}
+
+// ---- chips de estado ----
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--tc-muted-bg);
+  color: var(--tc-text-2);
+
+  &.con-punto::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &.ok { background: var(--tc-ok-bg); color: var(--tc-ok); }
+  &.warn { background: var(--tc-warn-bg); color: var(--tc-warn); }
+  &.bad { background: var(--tc-bad-bg); color: var(--tc-bad); }
+  &.info { background: var(--tc-primary-50); color: var(--tc-primary-600); }
+  &.teal { background: var(--tc-accent-50); color: var(--tc-accent-600); }
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.92rem;
+  background: var(--tc-primary-50);
+  color: var(--tc-primary-600);
+  flex-shrink: 0;
+
+  &.teal { background: var(--tc-accent-50); color: var(--tc-accent-600); }
+  &.lg { width: 54px; height: 54px; font-size: 1.15rem; border-radius: 16px; }
+}
+
+.vacio {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--tc-text-3);
+  i { font-size: 2.4rem; margin-bottom: 0.75rem; display: block; color: #c3c7d6; }
+  strong { display: block; color: var(--tc-text-2); font-size: 1.05rem; margin-bottom: 0.25rem; }
+}
+
+.barra {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--tc-muted-bg);
+  overflow: hidden;
+  span { display: block; height: 100%; border-radius: 999px; background: var(--tc-accent); }
+  &.baja span { background: #f59e0b; }
+}
+
+@media (max-width: 768px) {
+  .panel { padding: 1.25rem 1rem 1.5rem; border-radius: 14px; }
+}
+
+// para fechas tipo "jueves, 3 de diciembre" -> solo la primera letra en mayuscula
+.capital { display: inline-block; }
+.capital::first-letter { text-transform: uppercase; }
