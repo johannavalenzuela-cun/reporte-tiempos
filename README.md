@@ -1,100 +1,264 @@
 # TempoCheck
 
-Control de horas trabajadas. Angular 17 + FastAPI + PostgreSQL.
+Aplicación web para controlar las horas trabajadas de los empleados (marcaciones de entrada/salida, reportes de horas, empleados, cargos y centros de costo).
 
-Los comandos son para **Git Bash** (Windows). Si usan CMD o PowerShell ver la nota al final.
+Está hecha con tres piezas que se ejecutan por separado:
 
-## Requisitos
+| Pieza        | Tecnología        | Carpeta     | Dirección cuando está corriendo |
+|--------------|-------------------|-------------|---------------------------------|
+| Base de datos| PostgreSQL        | —           | puerto 5432                     |
+| Backend (API)| Python + FastAPI  | `backend/`  | http://localhost:8000           |
+| Frontend     | Angular 17        | `frontend/` | http://localhost:4200           |
 
-- Python 3.12
-- Node 18 o superior
-- PostgreSQL corriendo en el puerto 5432
+El frontend (lo que se ve en el navegador) le pide los datos al backend, y el backend los guarda en PostgreSQL. **Las tres piezas tienen que estar encendidas al mismo tiempo** para que la aplicación funcione.
 
-## Backend
+> Esta guía está escrita para **Windows**. Los comandos están para **Git Bash** (se instala junto con Git). Si prefiere PowerShell o CMD, al final hay una tabla con los comandos equivalentes.
 
-Desde la carpeta `backend`:
+---
+
+## Paso 1. Instalar los programas (solo la primera vez)
+
+Instale estos cuatro programas. Si ya tiene alguno, puede saltarlo.
+
+### 1.1 Git
+- Descargar: https://git-scm.com/download/win
+- Instalar con las opciones por defecto (siguiente, siguiente...). Esto también instala **Git Bash**, la terminal que se usa en esta guía.
+
+### 1.2 Python 3.12
+- Descargar: https://www.python.org/downloads/ (buscar la versión **3.12.x**)
+- **MUY IMPORTANTE:** en la primera pantalla del instalador marcar la casilla **"Add python.exe to PATH"** antes de darle *Install Now*.
+
+### 1.3 Node.js 20 (LTS)
+- Descargar: https://nodejs.org/ (elegir la versión **20 LTS**; Angular 17 funciona con Node 18 o 20).
+- Instalar con las opciones por defecto. Esto instala también `npm`.
+
+### 1.4 PostgreSQL
+- Descargar: https://www.postgresql.org/download/windows/ (instalador de EDB, cualquier versión reciente, por ejemplo la 16, 17 o 18).
+- Durante la instalación:
+  - Le va a pedir una **contraseña para el usuario `postgres`**. **Anótela**, se necesita más adelante.
+  - Dejar el puerto en **5432**.
+  - Dejar marcado **pgAdmin 4** (programa gráfico para ver la base de datos).
+  - Al final puede cerrar *Stack Builder* sin instalar nada.
+
+### 1.5 Verificar que todo quedó instalado
+Abra **Git Bash** (búsquelo en el menú Inicio) y escriba uno por uno:
+
+```bash
+git --version
+python --version
+node --version
+npm --version
+```
+
+Cada comando debe mostrar un número de versión. Si alguno dice *"command not found"*, cierre Git Bash, vuelva a abrirlo e intente de nuevo; si sigue fallando, reinstale ese programa (en Python, revisar lo de *Add to PATH*).
+
+> Si `python --version` abre la Microsoft Store en vez de mostrar la versión, vaya a *Configuración → Aplicaciones → Configuración avanzada de aplicaciones → Alias de ejecución de aplicaciones* y desactive los dos de "python".
+
+---
+
+## Paso 2. Descargar el proyecto (solo la primera vez)
+
+En Git Bash, vaya a la carpeta donde quiere guardar el proyecto (por ejemplo el Escritorio) y clónelo:
+
+```bash
+cd ~/Desktop
+git clone https://github.com/johannavalenzuela-cun/reporte-tiempos.git tempocheck
+cd tempocheck
+```
+
+Si le pasaron el proyecto en un `.zip`, simplemente descomprímalo y abra Git Bash dentro de la carpeta `tempocheck` (clic derecho dentro de la carpeta → *Open Git Bash here*).
+
+---
+
+## Paso 3. Crear la base de datos (solo la primera vez)
+
+Hay que crear una base de datos vacía llamada `tempocheck`. Elija **una** de las dos opciones:
+
+**Opción A – con pgAdmin (gráfico, más fácil):**
+1. Abrir **pgAdmin 4** e ingresar la contraseña de `postgres`.
+2. En el panel izquierdo: *Servers → PostgreSQL → clic derecho en Databases → Create → Database...*
+3. En *Database* escribir `tempocheck` y darle *Save*.
+
+**Opción B – con la terminal:**
+
+```bash
+"/c/Program Files/PostgreSQL/18/bin/psql.exe" -U postgres -c "CREATE DATABASE tempocheck"
+```
+
+(Cambie `18` por el número de versión de PostgreSQL que instaló. Le pedirá la contraseña de `postgres`.)
+
+---
+
+## Paso 4. Preparar el backend (solo la primera vez)
+
+Desde la carpeta `tempocheck`, en Git Bash:
 
 ```bash
 cd backend
 
-# 1. crear el entorno virtual (solo la primera vez)
+# 1. crear el entorno virtual de Python (una carpeta .venv con las librerías del proyecto)
 python -m venv .venv
 
-# 2. activarlo (cada vez que se abra una terminal nueva)
+# 2. activarlo (al inicio de la línea debe aparecer "(.venv)")
 source .venv/Scripts/activate
 
-# 3. instalar dependencias (solo la primera vez)
+# 3. instalar las librerías del proyecto (tarda un par de minutos)
 pip install -r requirements-dev.txt
-```
 
-Crear el archivo `.env` (solo la primera vez, si ya existe NO hacerlo porque se sobreescribe):
-
-```bash
+# 4. crear el archivo de configuración a partir del ejemplo
 cp .env.example .env
 ```
 
-Abrir `.env` y poner el usuario y clave de postgres en `DATABASE_URL`.
+> ⚠️ El paso 4 (`cp .env.example .env`) solo se hace **una vez**. Si lo repite, se borra la configuración que ya tenía.
 
-Crear la base de datos `tempocheck` (con pgAdmin o con psql):
+### Configurar el archivo `.env`
 
-```bash
-psql -U postgres -c "CREATE DATABASE tempocheck"
+Abra el archivo `backend/.env` con cualquier editor (Bloc de notas o VS Code). Se ve así:
+
+```
+DATABASE_URL=postgresql+psycopg://usuario:clave@localhost:5432/tempocheck
+SECRET_KEY=poner-una-clave-larga
+CORS_ORIGINS=http://localhost:4200,http://localhost:4201
+TOKEN_MINUTOS=480
+ZONA_HORARIA=America/Bogota
 ```
 
-Crear las tablas y cargar datos de prueba (ojo: borra lo que haya en la base):
+Cambie solo estas dos líneas:
+
+- **`DATABASE_URL`**: reemplace `usuario` por `postgres` y `clave` por la contraseña que puso al instalar PostgreSQL. Por ejemplo, si su contraseña es `miClave123`:
+  ```
+  DATABASE_URL=postgresql+psycopg://postgres:miClave123@localhost:5432/tempocheck
+  ```
+  (Si la contraseña tiene caracteres especiales como `@`, `#`, `/` o `:`, es más fácil cambiarla por una sin ellos.)
+- **`SECRET_KEY`**: escriba cualquier texto largo y difícil de adivinar (se usa para firmar las sesiones), por ejemplo `tempocheck-2026-clave-secreta-de-prueba-x9k2`.
+
+Guarde el archivo.
+
+### Crear las tablas y cargar datos de prueba
+
+Con el entorno virtual activo (debe verse `(.venv)`) y dentro de `backend`:
 
 ```bash
 python -m scripts.seed
 ```
 
-Levantar la API:
+Esto crea todas las tablas y llena la base con empleados, marcaciones y usuarios de ejemplo.
+
+> ⚠️ Este comando **borra todo** lo que haya en la base y la vuelve a llenar. Úselo solo la primera vez o cuando quiera reiniciar los datos.
+
+---
+
+## Paso 5. Preparar el frontend (solo la primera vez)
+
+Abra **otra ventana** de Git Bash en la carpeta `tempocheck` y ejecute:
 
 ```bash
+cd frontend
+npm install
+```
+
+Tarda unos minutos y crea la carpeta `node_modules`. Es normal que aparezcan avisos (*warnings*) amarillos; solo hay problema si termina con `ERR!`.
+
+---
+
+## Paso 6. Encender la aplicación (cada vez que la quiera usar)
+
+Necesita **dos terminales abiertas al tiempo** (y PostgreSQL encendido, que normalmente arranca solo con Windows).
+
+**Terminal 1 – Backend:**
+
+```bash
+cd tempocheck/backend
+source .venv/Scripts/activate
 uvicorn app.main:app --reload
 ```
 
-- API: http://localhost:8000
-- Swagger: http://localhost:8000/docs
+Debe aparecer algo como `Uvicorn running on http://127.0.0.1:8000`. **No cierre esta ventana.**
 
-Correr las pruebas:
+Puede comprobar que funciona abriendo http://localhost:8000/docs en el navegador (es la documentación interactiva de la API, Swagger).
+
+**Terminal 2 – Frontend:**
+
+```bash
+cd tempocheck/frontend
+npm start
+```
+
+Cuando diga `Compiled successfully` / `Local: http://localhost:4200/`, abra en el navegador:
+
+### 👉 http://localhost:4200
+
+Si el puerto 4200 está ocupado, Angular pregunta si quiere usar otro: responda `Y` (quedará en http://localhost:4201, que también está permitido).
+
+**Para apagar:** en cada terminal presione `Ctrl + C`.
+
+---
+
+## Paso 7. Entrar a la aplicación
+
+Use cualquiera de estos usuarios de prueba (los crea el paso de `seed`):
+
+| Usuario  | Clave     | Rol        | Qué puede ver                                  |
+|----------|-----------|------------|------------------------------------------------|
+| admin    | Admin123* | RRHH       | Todo: dashboard, empleados (crear/editar), marcaciones, catálogos y reportes de todos |
+| cmendoza | Tempo123* | Supervisor | Dashboard, empleados y reporte de horas de su equipo |
+| pruiz    | Tempo123* | Supervisor | Dashboard, empleados y reporte de horas de su equipo |
+| aperez   | Tempo123* | Empleado   | Solo "Mi jornada" (sus propias marcaciones)    |
+
+---
+
+## Correr las pruebas automáticas (opcional)
+
+Con el entorno virtual activo, dentro de `backend`:
 
 ```bash
 pytest
 ```
 
-## Frontend
+Las pruebas usan una base de datos temporal en memoria, así que **no tocan** los datos de PostgreSQL.
 
-En otra terminal, desde la carpeta `frontend`:
+---
 
-```bash
-cd frontend
+## Resumen rápido
 
-# solo la primera vez
-npm install
+| ¿Cuándo?              | Qué hacer                                                                 |
+|-----------------------|---------------------------------------------------------------------------|
+| Solo la primera vez   | Pasos 1 a 5 (instalar, clonar, crear base, preparar backend y frontend)   |
+| Cada vez que la use   | Paso 6: terminal 1 → backend, terminal 2 → frontend, abrir localhost:4200 |
+| Reiniciar los datos   | En `backend` con `(.venv)` activo: `python -m scripts.seed`               |
 
-# levantar
-npm start
-```
+---
 
-Abrir http://localhost:4200
+## Problemas comunes
 
-Si el puerto 4200 está ocupado Angular pregunta si usar otro, decir que sí (queda en 4201). Los puertos permitidos están en `CORS_ORIGINS` del `.env` del backend.
+| Problema | Solución |
+|----------|----------|
+| `python: command not found` | Python no quedó en el PATH. Reinstalarlo marcando *Add python.exe to PATH*, y cerrar/abrir la terminal. |
+| `No module named ...` al correr `uvicorn` o `seed` | No se activó el entorno virtual. Ejecutar `source .venv/Scripts/activate` dentro de `backend` (debe verse `(.venv)`). |
+| `password authentication failed for user "postgres"` | La contraseña en `DATABASE_URL` del `.env` está mal. |
+| `database "tempocheck" does not exist` | Falta el Paso 3 (crear la base). |
+| `connection refused` / `could not connect to server` | PostgreSQL no está encendido. Abrir *Servicios* de Windows (`services.msc`) e iniciar el servicio `postgresql-x64-NN`. |
+| La página abre pero el login dice error de conexión | El backend (Terminal 1) no está corriendo, o se cerró esa ventana. |
+| Error de **CORS** en la consola del navegador | El frontend está en un puerto que no aparece en `CORS_ORIGINS` del `.env`. Agregarlo separado por coma y reiniciar el backend. |
+| `ng: command not found` o falla `npm start` | Falta correr `npm install` dentro de `frontend`. |
+| `psql: command not found` | Usar la ruta completa como en el Paso 3, opción B, o crear la base con pgAdmin. |
 
-## Usuarios de prueba
+---
 
-| Usuario  | Clave     | Rol        |
-|----------|-----------|------------|
-| admin    | Admin123* | RRHH       |
-| cmendoza | Tempo123* | Supervisor |
-| pruiz    | Tempo123* | Supervisor |
-| aperez   | Tempo123* | Empleado   |
-
-## Nota para CMD / PowerShell
+## Nota para quien use PowerShell o CMD en vez de Git Bash
 
 | Git Bash                          | CMD                              | PowerShell                        |
 |-----------------------------------|----------------------------------|-----------------------------------|
 | `source .venv/Scripts/activate`   | `.venv\Scripts\activate`         | `.venv\Scripts\Activate.ps1`      |
 | `cp .env.example .env`            | `copy .env.example .env`         | `Copy-Item .env.example .env`     |
+| `"/c/Program Files/PostgreSQL/18/bin/psql.exe" ...` | `"C:\Program Files\PostgreSQL\18\bin\psql.exe" ...` | `& "C:\Program Files\PostgreSQL\18\bin\psql.exe" ...` |
 
-Si `psql` no se reconoce, usar la ruta completa, por ejemplo:
-`"/c/Program Files/PostgreSQL/18/bin/psql.exe" -U postgres -c "CREATE DATABASE tempocheck"`
+En PowerShell, si al activar el entorno o al usar `npm` sale un error de *"la ejecución de scripts está deshabilitada"*, ejecute una sola vez:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+y responda `S` (o `Y`).
+
+El resto de comandos (`python`, `pip`, `uvicorn`, `pytest`, `npm`) son iguales en las tres terminales.
