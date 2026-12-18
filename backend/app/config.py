@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     token_minutos: int = 480
     cors_origins: str = "http://localhost:4200"
     zona_horaria: str = "America/Bogota"
-    horas_semana: float = 44
+    horas_semana: float = 42
 
     @property
     def origins(self) -> list[str]:

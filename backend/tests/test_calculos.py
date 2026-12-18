@@ -22,5 +22,5 @@ def test_dias_laborales_sin_fines_de_semana_ni_festivos():
 
 
 def test_horas_esperadas_semana_completa():
-    assert horas_esperadas(5) == 44
-    assert horas_esperadas(1) == 8.8
+    assert horas_esperadas(5) == 42
+    assert horas_esperadas(1) == 8.4

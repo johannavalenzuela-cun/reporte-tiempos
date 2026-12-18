@@ -38,7 +38,7 @@ def dias_laborales(desde: date, hasta: date, festivos: set[date]) -> int:
 
 
 def horas_esperadas(num_dias: int) -> float:
-    # la meta es semanal (44h) repartida en 5 dias
+    # meta semanal de 42 horas (Ley 2101 de 2021) repartida en 5 dias
     return round(num_dias * settings.horas_semana / 5, 2)
 
 
