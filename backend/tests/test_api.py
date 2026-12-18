@@ -93,5 +93,5 @@ def test_reporte_horas(client):
     assert r.status_code == 200
     fila = next(f for f in r.json() if f["documento"] == "1000000003")
     assert fila["horas_trabajadas"] == 9
-    # el reporte va hasta "hoy" (miercoles 18), o sea 3 dias habiles * 8.8
-    assert fila["horas_esperadas"] == 26.4
+    # el reporte va hasta "hoy" (miercoles 18), o sea 3 dias habiles * 8.4
+    assert fila["horas_esperadas"] == 25.2

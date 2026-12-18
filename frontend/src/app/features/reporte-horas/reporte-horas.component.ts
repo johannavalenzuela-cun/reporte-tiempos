@@ -35,7 +35,7 @@ type Rango = 'ayer' | 'semana' | 'semanaAnt' | 'mes' | 'mesAnt' | 'otro';
   ],
   template: `
     <div class="panel">
-      <app-page-header titulo="Reporte de horas" subtitulo="Horas trabajadas por empleado frente a la meta de 44 horas semanales"
+      <app-page-header titulo="Reporte de horas" subtitulo="Horas trabajadas por empleado frente a la meta de 42 horas semanales"
                        [migas]="[{ label: 'Inicio', link: '/' }, { label: 'Reporte de horas' }]">
         <button pButton icon="pi pi-file-excel" label="Exportar Excel" class="btn-accent"
                 [disabled]="!filtradas().length" (click)="exportar()"></button>
