@@ -8,13 +8,12 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Empleado, Festivo, Marcacion, Usuario
-from app.schemas import Dashboard, DiaCalendario, FestivoOut, FilaReporte, PuntoSemana
+from app.schemas import Dashboard, DiaCalendario, FilaReporte, PuntoSemana
 from app.security import get_usuario_actual, requiere_rol
 from app.services import calculos
 from app.services.alcance import limitar_empleados, validar_acceso
 
 router = APIRouter(prefix="/api/reportes", tags=["Reportes"])
-festivos_router = APIRouter(prefix="/api/festivos", tags=["Festivos"])
 
 supervisa = requiere_rol("RRHH", "SUPERVISOR")
 
@@ -171,11 +170,3 @@ def calendario(
         ))
         d += timedelta(days=1)
     return dias
-
-
-@festivos_router.get("", response_model=list[FestivoOut], dependencies=[Depends(get_usuario_actual)])
-def listar_festivos(anio: int | None = None, db: Session = Depends(get_db)):
-    q = select(Festivo).order_by(Festivo.fecha)
-    if anio:
-        q = q.where(Festivo.fecha.between(date(anio, 1, 1), date(anio, 12, 31)))
-    return db.scalars(q).all()
