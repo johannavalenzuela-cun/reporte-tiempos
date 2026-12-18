@@ -54,8 +54,17 @@ export const routes: Routes = [
         path: 'catalogos',
         canActivate: [rolGuard], data: SOLO_RRHH,
         loadComponent: () => import('./features/catalogos/catalogos.component').then(m => m.CatalogosComponent)
+      },
+      {
+        path: 'sin-permiso',
+        data: { tipo: '403' },
+        loadComponent: () => import('./features/errores/pagina-error.component').then(m => m.PaginaErrorComponent)
+      },
+      {
+        path: '**',
+        data: { tipo: '404' },
+        loadComponent: () => import('./features/errores/pagina-error.component').then(m => m.PaginaErrorComponent)
       }
     ]
-  },
-  { path: '**', redirectTo: '' }
+  }
 ];

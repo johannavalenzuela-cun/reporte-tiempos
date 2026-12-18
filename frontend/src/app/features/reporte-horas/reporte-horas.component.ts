@@ -131,7 +131,7 @@ type Rango = 'ayer' | 'semana' | 'semanaAnt' | 'mes' | 'mesAnt' | 'otro';
               </td>
               <td class="text-center"><app-estado-chip [estado]="f.estado" /></td>
               <td class="text-right">
-                <button pButton icon="pi pi-calendar" class="p-button-text" pTooltip="Ver calendario" (click)="abrir(f)"></button>
+                <button pButton icon="pi pi-calendar" class="p-button-text" pTooltip="Ver calendario" aria-label="Ver calendario" (click)="abrir(f)"></button>
               </td>
             </tr>
           </ng-template>
