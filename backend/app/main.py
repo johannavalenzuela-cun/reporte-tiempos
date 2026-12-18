@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.errores import registrar_manejadores
-from app.routers import auth, cargos, centros, empleados, marcaciones, reportes
+from app.routers import auth, cargos, centros, empleados, festivos, marcaciones, reportes
 
 logging.basicConfig(level=logging.INFO)
 
@@ -26,7 +26,7 @@ app.add_middleware(
 registrar_manejadores(app)
 
 for r in (auth.router, cargos.router, centros.router, empleados.router,
-          marcaciones.router, reportes.router, reportes.festivos_router):
+          marcaciones.router, reportes.router, festivos.router):
     app.include_router(r)
 
 

@@ -28,6 +28,12 @@ export interface CentroCosto {
   descripcion: string | null;
 }
 
+export interface Festivo {
+  id: number;
+  fecha: string;
+  nombre: string;
+}
+
 export interface EmpleadoMini {
   id: number;
   nombres: string;
