@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import {
-  Cargo, CentroCosto, Dashboard, DiaCalendario, Empleado, EmpleadoMini, EmpleadoPayload,
+  Cargo, CentroCosto, Dashboard, DiaCalendario, Empleado, EmpleadoMini, EmpleadoPayload, Festivo,
   FiltrosReporte, FilaReporte, Marcacion, MiJornada
 } from '../models';
 import { params } from '../utils';
@@ -70,6 +70,21 @@ export class CatalogoService {
 
   eliminarCentro(id: number) {
     return this.http.delete<void>(`${API}/centros-costo/${id}`);
+  }
+
+  festivos() {
+    return this.http.get<Festivo[]>(`${API}/festivos`);
+  }
+
+  guardarFestivo(f: Partial<Festivo>) {
+    const body = { fecha: f.fecha, nombre: f.nombre };
+    return f.id
+      ? this.http.put<Festivo>(`${API}/festivos/${f.id}`, body)
+      : this.http.post<Festivo>(`${API}/festivos`, body);
+  }
+
+  eliminarFestivo(id: number) {
+    return this.http.delete<void>(`${API}/festivos/${id}`);
   }
 }
 

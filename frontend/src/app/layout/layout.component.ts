@@ -20,7 +20,7 @@ const MENU: ItemMenu[] = [
   { label: 'Reporte de horas', icono: 'pi-chart-bar', ruta: '/reportes/horas', roles: ['RRHH', 'SUPERVISOR'] },
   { label: 'Empleados', icono: 'pi-users', ruta: '/empleados', roles: ['RRHH', 'SUPERVISOR'] },
   { label: 'Marcaciones', icono: 'pi-history', ruta: '/marcaciones', roles: ['RRHH'] },
-  { label: 'Cargos y centros', icono: 'pi-sitemap', ruta: '/catalogos', roles: ['RRHH'] }
+  { label: 'Catálogos', icono: 'pi-sitemap', ruta: '/catalogos', roles: ['RRHH'] }
 ];
 
 const NOMBRE_ROL: Record<Rol, string> = {
