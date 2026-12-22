@@ -71,7 +71,7 @@ import { StatCardComponent } from '../../shared/components/stat-card.component';
     .fila { display: grid; grid-template-columns: 2fr 1fr; gap: 1.2rem; }
     .persona { display: flex; align-items: center; gap: .75rem; padding: .55rem 0; border-bottom: 1px solid #f0f1f6; font-weight: 500; }
     .persona:last-child { border-bottom: none; }
-    @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, 1fr); } .fila { grid-template-columns: 1fr; } }
+    @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, 1fr); } .fila { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
   `]
 })
