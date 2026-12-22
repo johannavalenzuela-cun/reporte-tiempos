@@ -78,8 +78,8 @@ import { EstadoChipComponent } from '../../shared/components/estado-chip.compone
                 }
               </td>
               <td class="text-right nowrap">
-                <button pButton icon="pi pi-pencil" class="p-button-text" pTooltip="Corregir" (click)="editar(m)"></button>
-                <button pButton icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Eliminar" (click)="eliminar(m)"></button>
+                <button pButton icon="pi pi-pencil" class="p-button-text" pTooltip="Corregir" aria-label="Corregir" (click)="editar(m)"></button>
+                <button pButton icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Eliminar" aria-label="Eliminar" (click)="eliminar(m)"></button>
               </td>
             </tr>
           </ng-template>
