@@ -6,7 +6,7 @@ Está hecha con tres piezas que se ejecutan por separado:
 
 | Pieza        | Tecnología        | Carpeta     | Dirección cuando está corriendo |
 |--------------|-------------------|-------------|---------------------------------|
-| Base de datos| PostgreSQL        | —           | puerto 5432                     |
+| Base de datos| PostgreSQL        | -           | puerto 5432                     |
 | Backend (API)| Python + FastAPI  | `backend/`  | http://localhost:8000           |
 | Frontend     | Angular 17        | `frontend/` | http://localhost:4200           |
 
