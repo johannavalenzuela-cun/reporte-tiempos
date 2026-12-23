@@ -123,9 +123,34 @@ p-dropdown.ng-invalid.ng-touched .p-dropdown { border-color: var(--tc-bad); }
   .p-dialog-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--tc-border); }
 }
 
-.p-toast .p-toast-message { border-radius: var(--tc-radius-sm); }
-.p-toast .p-toast-message .p-toast-message-content { padding: 1rem; }
-.p-toast-summary { font-weight: 700; }
+// mensajes flotantes
+.p-toast .p-toast-message {
+  border-radius: var(--tc-radius-sm);
+  box-shadow: 0 6px 20px rgba(30, 34, 53, 0.1);
+  backdrop-filter: none;
+  margin-bottom: 0.75rem;
+}
+.p-toast .p-toast-message .p-toast-message-content {
+  padding: 0.9rem 1rem;
+  border-width: 0;
+  align-items: flex-start;
+}
+.p-toast .p-toast-message .p-toast-message-content .p-toast-message-text { margin-left: 0.75rem; }
+.p-toast .p-toast-message .p-toast-message-content .p-toast-message-icon { font-size: 1.3rem; }
+.p-toast .p-toast-message .p-toast-message-content .p-icon:not(.p-toast-icon-close-icon) { width: 1.3rem; height: 1.3rem; }
+.p-toast .p-toast-message .p-toast-message-content .p-toast-summary { font-weight: 700; color: var(--tc-text); }
+.p-toast .p-toast-message .p-toast-message-content .p-toast-detail { margin-top: 0.2rem; color: var(--tc-text-2); font-size: 0.94rem; }
+.p-toast .p-toast-message .p-toast-icon-close:hover { background: var(--tc-muted-bg); }
+
+@each $tipo, $color in (success: var(--tc-ok), info: var(--tc-primary), warn: var(--tc-warn), error: var(--tc-bad)) {
+  .p-toast .p-toast-message.p-toast-message-#{$tipo} {
+    background: var(--tc-white);
+    border: 1px solid var(--tc-border);
+    color: var(--tc-text);
+    .p-toast-message-icon { color: $color; }
+    .p-toast-icon-close { color: var(--tc-text-3); }
+  }
+}
 
 .p-tooltip .p-tooltip-text { font-size: 0.88rem; background: var(--tc-text); }
 
