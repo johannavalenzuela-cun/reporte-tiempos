@@ -150,6 +150,7 @@ const NOMBRES: Record<Tab, string> = { cargos: 'cargo', centros: 'centro de cost
     .tabs button.on span { background: var(--tc-primary-50); color: var(--tc-primary); }
     .codigo { font-family: ui-monospace, Consolas, monospace; }
     .acciones { white-space: nowrap; }
+    .bloque { display: block; }
     .dlg { display: flex; flex-direction: column; gap: 1rem; }
     .dlg input { width: 100%; }
     .error { color: var(--tc-bad); font-size: .9rem; }

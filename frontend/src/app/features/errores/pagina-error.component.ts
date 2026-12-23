@@ -34,7 +34,7 @@ const TEXTOS = {
     .icono { font-size: 3rem; color: var(--tc-primary); }
     .codigo { margin: 1rem 0 0; font-weight: 700; color: var(--tc-text-2); letter-spacing: .05em; }
     h1 { margin: .3rem 0 .6rem; }
-    a { margin-top: 1.2rem; }
+    a { margin-top: 1.2rem; color: #fff; }
   `]
 })
 export class PaginaErrorComponent {
