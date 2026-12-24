@@ -24,9 +24,10 @@ Instale estos cuatro programas. Si ya tiene alguno, puede saltarlo.
 - Descargar: https://git-scm.com/download/win
 - Instalar con las opciones por defecto (siguiente, siguiente...). Esto también instala **Git Bash**, la terminal que se usa en esta guía.
 
-### 1.2 Python 3.12
+### 1.2 Python 3.12 (o 3.13)
 - Descargar: https://www.python.org/downloads/ (buscar la versión **3.12.x**)
 - **MUY IMPORTANTE:** en la primera pantalla del instalador marcar la casilla **"Add python.exe to PATH"** antes de darle *Install Now*.
+- **No use Python 3.14.** Con esa versión fallan la instalación de `psycopg` y el arranque de SQLAlchemy. Si ya tiene la 3.14, instale también la 3.12 con `py install 3.12` y cree el entorno virtual con `py -3.12 -m venv .venv` (Paso 4).
 
 ### 1.3 Node.js 20 (LTS)
 - Descargar: https://nodejs.org/ (elegir la versión **20 LTS**; Angular 17 funciona con Node 18 o 20).
@@ -66,7 +67,9 @@ git clone https://github.com/johannavalenzuela-cun/reporte-tiempos.git tempochec
 cd tempocheck
 ```
 
-Si le pasaron el proyecto en un `.zip`, simplemente descomprímalo y abra Git Bash dentro de la carpeta `tempocheck` (clic derecho dentro de la carpeta → *Open Git Bash here*).
+> No descargue el proyecto como `.zip`: así no se pueden hacer commits. Use siempre `git clone`.
+
+El clon queda en la rama `develop`, que es donde trabaja el equipo (ver "Trabajo en equipo con Git" al final).
 
 ---
 
@@ -121,7 +124,10 @@ SECRET_KEY=poner-una-clave-larga
 CORS_ORIGINS=http://localhost:4200,http://localhost:4201
 TOKEN_MINUTOS=480
 ZONA_HORARIA=America/Bogota
+HORAS_SEMANA=42
 ```
+
+`HORAS_SEMANA` es la meta de horas por semana. Es 42 por la Ley 2101 de 2021 (jornada máxima en Colombia desde el 15 de julio de 2026).
 
 Cambie solo estas dos líneas:
 
@@ -233,6 +239,7 @@ Las pruebas usan una base de datos temporal en memoria, así que **no tocan** lo
 
 | Problema | Solución |
 |----------|----------|
+| `No matching distribution found for psycopg-binary` o `TypeError: descriptor '__getitem__' requires a 'typing.Union'` | Está usando Python 3.14. Borre la carpeta `.venv` y créela con Python 3.12: `py -3.12 -m venv .venv` (Paso 1.2). |
 | `python: command not found` | Python no quedó en el PATH. Reinstalarlo marcando *Add python.exe to PATH*, y cerrar/abrir la terminal. |
 | `No module named ...` al correr `uvicorn` o `seed` | No se activó el entorno virtual. Ejecutar `source .venv/Scripts/activate` dentro de `backend` (debe verse `(.venv)`). |
 | `password authentication failed for user "postgres"` | La contraseña en `DATABASE_URL` del `.env` está mal. |
@@ -262,3 +269,24 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 y responda `S` (o `Y`).
 
 El resto de comandos (`python`, `pip`, `uvicorn`, `pytest`, `npm`) son iguales en las tres terminales.
+
+---
+
+## Trabajo en equipo con Git
+
+- La rama principal de trabajo es **`develop`**. `main` solo recibe la versión final.
+- Cada tarea se hace en una rama nueva que sale de `develop`:
+
+```bash
+git checkout develop
+git pull
+git checkout -b back/nombre-de-la-tarea
+```
+
+- Al terminar, suba la rama y abra un **pull request hacia `develop`** en GitHub. Otro integrante lo revisa y lo aprueba.
+- Antes del primer commit, configure su nombre y el **mismo correo de su cuenta de GitHub**; si no coincide, los commits no aparecen a su nombre:
+
+```bash
+git config user.name "Nombre Apellido"
+git config user.email "correo-de-su-cuenta-github"
+```
