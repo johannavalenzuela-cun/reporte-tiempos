@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -6,30 +7,34 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DialogModule } from 'primeng/dialog';
+import { CalendarModule } from 'primeng/calendar';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { CatalogoService } from '../../core/services/api.service';
-import { Cargo, CentroCosto } from '../../core/models';
-import { mensajeError } from '../../core/utils';
+import { Cargo, CentroCosto, Festivo } from '../../core/models';
+import { deIso, fechaIso, mensajeError } from '../../core/utils';
 import { PageHeaderComponent } from '../../shared/components/page-header.component';
 
-type Tab = 'cargos' | 'centros';
+type Tab = 'cargos' | 'centros' | 'festivos';
+
+const NOMBRES: Record<Tab, string> = { cargos: 'cargo', centros: 'centro de costo', festivos: 'festivo' };
 
 @Component({
   selector: 'app-catalogos',
   standalone: true,
-  imports: [FormsModule, TableModule, ButtonModule, InputTextModule, DialogModule, TooltipModule, PageHeaderComponent],
+  imports: [DatePipe, FormsModule, TableModule, ButtonModule, InputTextModule, DialogModule, CalendarModule, TooltipModule, PageHeaderComponent],
   template: `
     <div class="panel">
-      <app-page-header titulo="Cargos y centros de costo" subtitulo="Listas que se usan al registrar empleados"
-                       [migas]="[{ label: 'Inicio', link: '/' }, { label: 'Cargos y centros' }]">
-        <button pButton icon="pi pi-plus" [label]="tab() === 'cargos' ? 'Nuevo cargo' : 'Nuevo centro'" class="p-button-outlined" (click)="abrir()"></button>
+      <app-page-header titulo="Catálogos" subtitulo="Cargos, centros de costo y días festivos"
+                       [migas]="[{ label: 'Inicio', link: '/' }, { label: 'Catálogos' }]">
+        <button pButton icon="pi pi-plus" [label]="'Nuevo ' + nombre()" class="p-button-outlined" (click)="abrir()"></button>
       </app-page-header>
 
       <div class="tabs">
         <button type="button" [class.on]="tab() === 'cargos'" (click)="tab.set('cargos')"><i class="pi pi-briefcase"></i>Cargos <span>{{ cargos().length }}</span></button>
         <button type="button" [class.on]="tab() === 'centros'" (click)="tab.set('centros')"><i class="pi pi-building"></i>Centros de costo <span>{{ centros().length }}</span></button>
+        <button type="button" [class.on]="tab() === 'festivos'" (click)="tab.set('festivos')"><i class="pi pi-calendar"></i>Festivos <span>{{ festivos().length }}</span></button>
       </div>
 
       @if (tab() === 'cargos') {
@@ -42,13 +47,13 @@ type Tab = 'cargos' | 'centros';
               <td><strong>{{ c.nombre }}</strong></td>
               <td><span class="chip">{{ c.area }}</span></td>
               <td class="text-right acciones">
-                <button pButton icon="pi pi-pencil" class="p-button-text" pTooltip="Editar" (click)="abrir(c)"></button>
-                <button pButton icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Eliminar" (click)="eliminar(c)"></button>
+                <button pButton icon="pi pi-pencil" class="p-button-text" pTooltip="Editar" aria-label="Editar" (click)="abrir(c)"></button>
+                <button pButton icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Eliminar" aria-label="Eliminar" (click)="eliminar(c)"></button>
               </td>
             </tr>
           </ng-template>
         </p-table>
-      } @else {
+      } @else if (tab() === 'centros') {
         <p-table [value]="centros()" [paginator]="centros().length > 10" [rows]="10">
           <ng-template pTemplate="header">
             <tr><th>Código</th><th>Nombre</th><th>Descripción</th><th></th></tr>
@@ -59,8 +64,24 @@ type Tab = 'cargos' | 'centros';
               <td><strong>{{ c.nombre }}</strong></td>
               <td class="texto-2">{{ c.descripcion ?? '—' }}</td>
               <td class="text-right acciones">
-                <button pButton icon="pi pi-pencil" class="p-button-text" pTooltip="Editar" (click)="abrir(c)"></button>
-                <button pButton icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Eliminar" (click)="eliminar(c)"></button>
+                <button pButton icon="pi pi-pencil" class="p-button-text" pTooltip="Editar" aria-label="Editar" (click)="abrir(c)"></button>
+                <button pButton icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Eliminar" aria-label="Eliminar" (click)="eliminar(c)"></button>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      } @else {
+        <p-table [value]="festivos()" [paginator]="festivos().length > 10" [rows]="10">
+          <ng-template pTemplate="header">
+            <tr><th>Fecha</th><th>Nombre</th><th></th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-f>
+            <tr>
+              <td><strong>{{ f.fecha + 'T00:00:00' | date: 'dd/MM/yyyy' }}</strong><small class="bloque texto-3">{{ f.fecha + 'T00:00:00' | date: 'EEEE' }}</small></td>
+              <td>{{ f.nombre }}</td>
+              <td class="text-right acciones">
+                <button pButton icon="pi pi-pencil" class="p-button-text" pTooltip="Editar" aria-label="Editar" (click)="abrir(f)"></button>
+                <button pButton icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Eliminar" aria-label="Eliminar" (click)="eliminar(f)"></button>
               </td>
             </tr>
           </ng-template>
@@ -69,7 +90,7 @@ type Tab = 'cargos' | 'centros';
     </div>
 
     <p-dialog [(visible)]="dialogo" [modal]="true" [draggable]="false" [style]="{ width: '480px', maxWidth: '95vw' }"
-              [header]="(item.id ? 'Editar ' : 'Nuevo ') + (tab() === 'cargos' ? 'cargo' : 'centro de costo')">
+              [header]="(item.id ? 'Editar ' : 'Nuevo ') + nombre()">
       <form #f="ngForm" (ngSubmit)="guardar(f.valid)" class="dlg" novalidate>
         @if (tab() === 'cargos') {
           <div class="campo">
@@ -82,7 +103,7 @@ type Tab = 'cargos' | 'centros';
             <input pInputText name="area" [(ngModel)]="item.area" required minlength="2" maxlength="100" #a="ngModel" />
             @if (a.invalid && (a.touched || enviado)) { <span class="error">Escribe el área</span> }
           </div>
-        } @else {
+        } @else if (tab() === 'centros') {
           <div class="campo">
             <label>Código <span class="requerido">*</span></label>
             <input pInputText name="codigo" [(ngModel)]="item.codigo" required pattern="^[A-Z0-9-]{2,20}$" #c="ngModel"
@@ -97,6 +118,17 @@ type Tab = 'cargos' | 'centros';
           <div class="campo">
             <label>Descripción</label>
             <input pInputText name="descripcion" [(ngModel)]="item.descripcion" maxlength="255" />
+          </div>
+        } @else {
+          <div class="campo">
+            <label>Fecha <span class="requerido">*</span></label>
+            <p-calendar name="fecha" [(ngModel)]="fechaFestivo" dateFormat="dd/mm/yy" [showIcon]="true" appendTo="body" required #fe="ngModel" />
+            @if (fe.invalid && (fe.touched || enviado)) { <span class="error">Elige la fecha</span> }
+          </div>
+          <div class="campo">
+            <label>Nombre del festivo <span class="requerido">*</span></label>
+            <input pInputText name="nombreFestivo" [(ngModel)]="item.nombre" required minlength="3" maxlength="100" #nf="ngModel" />
+            @if (nf.invalid && (nf.touched || enviado)) { <span class="error">Mínimo 3 caracteres</span> }
           </div>
         }
         @if (error()) { <span class="error">{{ error() }}</span> }
@@ -118,6 +150,7 @@ type Tab = 'cargos' | 'centros';
     .tabs button.on span { background: var(--tc-primary-50); color: var(--tc-primary); }
     .codigo { font-family: ui-monospace, Consolas, monospace; }
     .acciones { white-space: nowrap; }
+    .bloque { display: block; }
     .dlg { display: flex; flex-direction: column; gap: 1rem; }
     .dlg input { width: 100%; }
     .error { color: var(--tc-bad); font-size: .9rem; }
@@ -132,10 +165,12 @@ export class CatalogosComponent implements OnInit {
   tab = signal<Tab>('cargos');
   cargos = signal<Cargo[]>([]);
   centros = signal<CentroCosto[]>([]);
+  festivos = signal<Festivo[]>([]);
 
   dialogo = false;
   enviado = false;
-  item: Partial<Cargo & CentroCosto> = {};
+  item: Partial<Cargo & CentroCosto & Festivo> = {};
+  fechaFestivo: Date | null = null;
   guardando = signal(false);
   error = signal('');
 
@@ -146,10 +181,16 @@ export class CatalogosComponent implements OnInit {
   cargar() {
     this.api.cargos().subscribe(c => this.cargos.set(c));
     this.api.centros().subscribe(c => this.centros.set(c));
+    this.api.festivos().subscribe(f => this.festivos.set(f));
   }
 
-  abrir(item?: Cargo | CentroCosto) {
+  nombre() {
+    return NOMBRES[this.tab()];
+  }
+
+  abrir(item?: Cargo | CentroCosto | Festivo) {
     this.item = item ? { ...item } : {};
+    this.fechaFestivo = this.item.fecha ? deIso(this.item.fecha) : null;
     this.enviado = false;
     this.error.set('');
     this.dialogo = true;
@@ -159,7 +200,10 @@ export class CatalogosComponent implements OnInit {
     this.enviado = true;
     if (!valido) return;
 
-    const peticion: Observable<unknown> = this.tab() === 'cargos' ? this.api.guardarCargo(this.item) : this.api.guardarCentro(this.item);
+    let peticion: Observable<unknown>;
+    if (this.tab() === 'cargos') peticion = this.api.guardarCargo(this.item);
+    else if (this.tab() === 'centros') peticion = this.api.guardarCentro(this.item);
+    else peticion = this.api.guardarFestivo({ ...this.item, fecha: fechaIso(this.fechaFestivo!) });
     this.guardando.set(true);
     peticion.subscribe({
       next: () => {
@@ -175,10 +219,10 @@ export class CatalogosComponent implements OnInit {
     });
   }
 
-  eliminar(item: Cargo | CentroCosto) {
-    const esCargo = this.tab() === 'cargos';
+  eliminar(item: Cargo | CentroCosto | Festivo) {
+    const tab = this.tab();
     this.confirm.confirm({
-      header: esCargo ? 'Eliminar cargo' : 'Eliminar centro de costo',
+      header: 'Eliminar ' + NOMBRES[tab],
       message: `¿Eliminar "${item.nombre}"?`,
       icon: 'pi pi-exclamation-triangle',
       acceptLabel: 'Eliminar',
@@ -186,7 +230,10 @@ export class CatalogosComponent implements OnInit {
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text',
       accept: () => {
-        const peticion: Observable<unknown> = esCargo ? this.api.eliminarCargo(item.id) : this.api.eliminarCentro(item.id);
+        let peticion: Observable<unknown>;
+        if (tab === 'cargos') peticion = this.api.eliminarCargo(item.id);
+        else if (tab === 'centros') peticion = this.api.eliminarCentro(item.id);
+        else peticion = this.api.eliminarFestivo(item.id);
         peticion.subscribe({
           next: () => {
             this.toast.add({ severity: 'success', summary: 'Eliminado', detail: `"${item.nombre}" se eliminó` });

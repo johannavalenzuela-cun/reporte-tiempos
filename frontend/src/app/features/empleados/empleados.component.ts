@@ -78,8 +78,8 @@ import { StatCardComponent } from '../../shared/components/stat-card.component';
               </div>
               @if (esRrhh()) {
                 <div class="acciones">
-                  <a pButton [routerLink]="['/empleados', e.id, 'editar']" icon="pi pi-pencil" class="p-button-text" pTooltip="Editar"></a>
-                  <button pButton icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Eliminar" (click)="eliminar(e)"></button>
+                  <a pButton [routerLink]="['/empleados', e.id, 'editar']" icon="pi pi-pencil" class="p-button-text" pTooltip="Editar" aria-label="Editar"></a>
+                  <button pButton icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Eliminar" aria-label="Eliminar" (click)="eliminar(e)"></button>
                 </div>
               }
             </article>

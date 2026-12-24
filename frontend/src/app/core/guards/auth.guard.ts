@@ -18,7 +18,7 @@ export const rolGuard: CanActivateFn = route => {
   const auth = inject(AuthService);
   const roles = (route.data['roles'] ?? []) as Rol[];
   if (!roles.length || auth.tieneRol(...roles)) return true;
-  return inject(Router).parseUrl(auth.rutaInicio());
+  return inject(Router).parseUrl('/sin-permiso');
 };
 
 export const inicioGuard: CanActivateFn = () => {

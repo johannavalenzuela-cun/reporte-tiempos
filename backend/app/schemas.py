@@ -221,6 +221,16 @@ class Dashboard(BaseModel):
     pendientes_hoy: list[EmpleadoMini]
 
 
+class FestivoIn(BaseModel):
+    fecha: date
+    nombre: str = Field(min_length=3, max_length=100)
+
+    @field_validator("nombre")
+    @classmethod
+    def limpiar(cls, v: str) -> str:
+        return v.strip()
+
+
 class FestivoOut(ORM):
     id: int
     fecha: date

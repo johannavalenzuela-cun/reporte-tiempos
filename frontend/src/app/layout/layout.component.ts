@@ -20,7 +20,7 @@ const MENU: ItemMenu[] = [
   { label: 'Reporte de horas', icono: 'pi-chart-bar', ruta: '/reportes/horas', roles: ['RRHH', 'SUPERVISOR'] },
   { label: 'Empleados', icono: 'pi-users', ruta: '/empleados', roles: ['RRHH', 'SUPERVISOR'] },
   { label: 'Marcaciones', icono: 'pi-history', ruta: '/marcaciones', roles: ['RRHH'] },
-  { label: 'Cargos y centros', icono: 'pi-sitemap', ruta: '/catalogos', roles: ['RRHH'] }
+  { label: 'Catálogos', icono: 'pi-sitemap', ruta: '/catalogos', roles: ['RRHH'] }
 ];
 
 const NOMBRE_ROL: Record<Rol, string> = {
@@ -38,14 +38,14 @@ const NOMBRE_ROL: Record<Rol, string> = {
       <aside class="sidebar">
         <div class="side-top">
           <app-logo [texto]="!colapsado()" [tam]="36" />
-          <button type="button" class="btn-colapsar" (click)="colapsado.set(!colapsado())" aria-label="Contraer menú">
+          <button type="button" class="btn-colapsar" (click)="colapsado.set(!colapsado())" [attr.aria-label]="colapsado() ? 'Expandir menú' : 'Contraer menú'">
             <i class="pi" [class.pi-angle-left]="!colapsado()" [class.pi-angle-right]="colapsado()"></i>
           </button>
         </div>
 
         <nav class="menu">
           @for (item of menu(); track item.ruta) {
-            <a [routerLink]="item.ruta" routerLinkActive="activo"
+            <a [routerLink]="item.ruta" routerLinkActive="activo" [attr.aria-label]="item.label"
                [pTooltip]="colapsado() ? item.label : ''" tooltipPosition="right">
               <i class="pi {{ item.icono }}"></i>
               <span>{{ item.label }}</span>
@@ -61,7 +61,7 @@ const NOMBRE_ROL: Record<Rol, string> = {
               <small>{{ rolTexto() }}</small>
             </div>
           </div>
-          <a class="salir" (click)="auth.logout()" [pTooltip]="colapsado() ? 'Cerrar sesión' : ''" tooltipPosition="right">
+          <a class="salir" role="button" tabindex="0" aria-label="Cerrar sesión" (click)="auth.logout()" (keydown.enter)="auth.logout()" [pTooltip]="colapsado() ? 'Cerrar sesión' : ''" tooltipPosition="right">
             <i class="pi pi-sign-out"></i><span>Cerrar sesión</span>
           </a>
         </div>
