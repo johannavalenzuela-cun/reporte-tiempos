@@ -1,0 +1,10 @@
+# archivos que no se suben a Google Cloud al desplegar
+.gcloudignore
+.git
+.gitignore
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
