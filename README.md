@@ -14,6 +14,20 @@ El frontend (lo que se ve en el navegador) le pide los datos al backend, y el ba
 
 > Esta guía está escrita para **Windows**. Los comandos están para **Git Bash** (se instala junto con Git). Si prefiere PowerShell o CMD, al final hay una tabla con los comandos equivalentes.
 
+## Versión publicada en la nube
+
+| Qué | Dirección |
+|-----|-----------|
+| Aplicación | https://tempocheck-qa-2026.web.app |
+| Documentación de la API (Swagger) | https://tempocheck-api-661565777401.us-east4.run.app/docs |
+| Estado de la API | https://tempocheck-qa-2026.web.app/api/health |
+
+- El frontend está en **Firebase Hosting** y el backend en **Cloud Run** (región `us-east4`), los dos en la capa gratuita de Google Cloud. La base de datos PostgreSQL está en **Neon** (plan gratuito).
+- Firebase envía a Cloud Run todas las peticiones que empiezan por `/api` (ver `frontend/firebase.json`).
+- Usuarios para entrar a la versión publicada: **PENDIENTE**.
+
+La documentación del proyecto (requerimientos, diagramas de arquitectura y modelo de datos, colección de Postman) está en la carpeta [`docs/`](docs/).
+
 ---
 
 ## Paso 1. Instalar los programas (solo la primera vez)
@@ -221,7 +235,38 @@ Con el entorno virtual activo, dentro de `backend`:
 pytest
 ```
 
-Las pruebas usan una base de datos temporal en memoria, así que **no tocan** los datos de PostgreSQL.
+Las pruebas usan una base de datos temporal en memoria, así que **no tocan** los datos de PostgreSQL. Son 19: 4 de cálculos de horas, 12 de la API y 3 de festivos.
+
+Estas mismas pruebas corren solas en GitHub (pestaña **Actions**) cada vez que se abre un pull request hacia `develop` o `main`.
+
+### Pruebas de la API con Postman
+
+La colección y los entornos están en `docs/Postman/`: **PENDIENTE** (nombre de los archivos).
+
+1. En Postman: **Import** y elegir la colección y los dos entornos (`Local` y `Nube`).
+2. Arriba a la derecha, elegir el entorno: `Local` para `http://localhost:8000/api` o `Nube` para la versión publicada.
+3. Clic derecho en la colección → **Run collection** → **Run**. Cada petición tiene sus aserciones en la pestaña **Tests**.
+
+### Pruebas de interfaz con Playwright
+
+Están en la carpeta `pruebas-interfaz/`. Abren un navegador, entran a la aplicación, revisan formularios con datos inválidos, permisos, páginas de error y las vistas en 360, 768 y 1280 px, y guardan una captura por caso en `pruebas-interfaz/capturas/`.
+
+```bash
+cd pruebas-interfaz
+npm install
+npx playwright install chromium
+
+# contra la aplicación local (el frontend debe estar encendido)
+npx playwright test
+
+# contra la versión publicada
+BASE_URL=https://tempocheck-qa-2026.web.app npx playwright test
+
+# ver el resultado en el navegador
+npx playwright show-report
+```
+
+Si la versión publicada usa otras claves, se pasan antes del comando: `CLAVE_RRHH=... CLAVE_SUPERVISOR=... CLAVE_EMPLEADO=... npx playwright test`.
 
 ---
 
@@ -232,6 +277,24 @@ Las pruebas usan una base de datos temporal en memoria, así que **no tocan** lo
 | Solo la primera vez   | Pasos 1 a 5 (instalar, clonar, crear base, preparar backend y frontend)   |
 | Cada vez que la use   | Paso 6: terminal 1 → backend, terminal 2 → frontend, abrir localhost:4200 |
 | Reiniciar los datos   | En `backend` con `(.venv)` activo: `python -m scripts.seed`               |
+
+---
+
+## Copias de seguridad de la base de datos
+
+Se hacen con `pg_dump`, que viene con PostgreSQL. La copia queda en un archivo `.sql` con las tablas y los datos.
+
+```bash
+# copia de la base local
+pg_dump -U postgres -h localhost -d tempocheck -F p -f respaldo_tempocheck_$(date +%Y%m%d).sql
+
+# restaurar la copia en una base vacía
+psql -U postgres -h localhost -d tempocheck -f respaldo_tempocheck_AAAAMMDD.sql
+```
+
+Para la base de Neon se usa la cadena de conexión del panel de Neon (sin el `+psycopg`): `pg_dump "postgresql://usuario:clave@servidor/neondb?sslmode=require" -f respaldo_neon.sql`. El archivo de respaldo **no se sube al repositorio**, porque tiene datos de personas.
+
+Neon también guarda un historial corto de cambios que permite volver la base a un momento anterior (opción **Restore** en el panel). En el plan gratuito ese historial dura poco, por eso la copia con `pg_dump` sigue siendo necesaria.
 
 ---
 

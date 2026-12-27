@@ -1,0 +1,72 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.6 Chrome/144.0.7559.236 Electron/40.8.4 Safari/537.36" version="29.6.6">
+  <diagram name="Arquitectura" id="d1">
+    <mxGraphModel dx="1426" dy="841" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1460" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="nube" parent="1" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#2F3A45;fontColor=#2F3A45;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=12;fontStyle=2;" value="&lt;span style=&quot;font-style: normal;&quot;&gt;Google Cloud, capa gratuita&lt;/span&gt;" vertex="1">
+          <mxGeometry height="420" width="748" x="250" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="usr" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFFFFF;strokeColor=#2F3A45;fontColor=#2F3A45;" value="&lt;b&gt;Usuario&lt;/b&gt;&lt;br&gt;Navegador web en celular, tableta o computador" vertex="1">
+          <mxGeometry height="90" width="160" x="30" y="204" as="geometry" />
+        </mxCell>
+        <mxCell id="fe" parent="1" style="swimlane;fontStyle=1;startSize=34;collapsible=0;fontSize=13;fillColor=#DCE6F2;strokeColor=#2F3A45;fontColor=#2F3A45;swimlaneFillColor=#FFFFFF;rounded=0;" value="Frontend: Angular 17 en Firebase Hosting" vertex="1">
+          <mxGeometry height="340" width="290" x="280" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="fe0" parent="fe" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#F4F5F7;strokeColor=#2F3A45;fontColor=#2F3A45;" value="Vistas: 9 pantallas" vertex="1">
+          <mxGeometry height="44" width="250" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="fe1" parent="fe" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#F4F5F7;strokeColor=#2F3A45;fontColor=#2F3A45;" value="Guards de ruta: sesión y rol" vertex="1">
+          <mxGeometry height="44" width="250" x="20" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="fe2" parent="fe" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#F4F5F7;strokeColor=#2F3A45;fontColor=#2F3A45;" value="Servicios de API con HttpClient" vertex="1">
+          <mxGeometry height="44" width="250" x="20" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="fe3" parent="fe" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#F4F5F7;strokeColor=#2F3A45;fontColor=#2F3A45;" value="Interceptor: agrega el token y atiende el error 401" vertex="1">
+          <mxGeometry height="44" width="250" x="20" y="218" as="geometry" />
+        </mxCell>
+        <mxCell id="fe4" parent="fe" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#F4F5F7;strokeColor=#2F3A45;fontColor=#2F3A45;" value="PrimeNG y PrimeFlex: diseño adaptable" vertex="1">
+          <mxGeometry height="44" width="250" x="20" y="274" as="geometry" />
+        </mxCell>
+        <mxCell id="be" parent="1" style="swimlane;fontStyle=1;startSize=34;collapsible=0;fontSize=13;fillColor=#E3EFE0;strokeColor=#2F3A45;fontColor=#2F3A45;swimlaneFillColor=#FFFFFF;rounded=0;" value="Backend: FastAPI en Cloud Run" vertex="1">
+          <mxGeometry height="340" width="234" x="721" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="be0" parent="be" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#F4F5F7;strokeColor=#2F3A45;fontColor=#2F3A45;" value="Routers: rutas /api" vertex="1">
+          <mxGeometry height="44" width="191" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="be1" parent="be" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#F4F5F7;strokeColor=#2F3A45;fontColor=#2F3A45;" value="Schemas Pydantic: validación de datos" vertex="1">
+          <mxGeometry height="44" width="194" x="20" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="be2" parent="be" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#F4F5F7;strokeColor=#2F3A45;fontColor=#2F3A45;" value="Seguridad: JWT y roles" vertex="1">
+          <mxGeometry height="44" width="195" x="20" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="be3" parent="be" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#F4F5F7;strokeColor=#2F3A45;fontColor=#2F3A45;" value="Servicios: cálculo de horas y alcance por rol" vertex="1">
+          <mxGeometry height="44" width="195" x="20" y="218" as="geometry" />
+        </mxCell>
+        <mxCell id="be4" parent="be" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fillColor=#F4F5F7;strokeColor=#2F3A45;fontColor=#2F3A45;" value="Modelos SQLAlchemy" vertex="1">
+          <mxGeometry height="44" width="199" x="20" y="274" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fontSize=12;fillColor=#FBF1D9;strokeColor=#2F3A45;fontColor=#2F3A45;" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;6 tablas" vertex="1">
+          <mxGeometry height="120" width="102" x="1077" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="dbn" parent="1" style="text;html=1;align=center;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontStyle=2;fontColor=#2F3A45;" value="Neon" vertex="1">
+          <mxGeometry height="30" width="170" x="1048" y="312" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" edge="1" parent="1" source="usr" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2F3A45;fontColor=#2F3A45;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=#FFFFFF;" target="fe" value="HTTPS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" edge="1" parent="1" source="fe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2F3A45;fontColor=#2F3A45;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="be" value="HTTPS, datos en JSON&lt;br&gt;Authorization: Bearer token">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f3" edge="1" parent="1" source="be" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2F3A45;fontColor=#2F3A45;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;labelBackgroundColor=#FFFFFF;" target="db" value="SQL con psycopg 3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="loc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=11;align=left;spacingLeft=8;fillColor=#FFFFFF;strokeColor=#2F3A45;fontColor=#2F3A45;" value="&lt;b&gt;En desarrollo local&lt;/b&gt;&lt;br&gt;Frontend: http://localhost:4200&lt;br&gt;API: http://localhost:8000/api&lt;br&gt;Documentación: http://localhost:8000/docs" vertex="1">
+          <mxGeometry height="80" width="300" x="30" y="470" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
