@@ -132,7 +132,7 @@ pip install -r requirements-dev.txt
 cp .env.example .env
 ```
 
-> ⚠️ El paso 4 (`cp .env.example .env`) solo se hace **una vez**. Si lo repite, se borra la configuración que ya tenía.
+> El paso 4 (`cp .env.example .env`) solo se hace **una vez**. Si lo repite, se borra la configuración que ya tenía.
 
 ### Configurar el archivo `.env`
 
@@ -170,7 +170,7 @@ python -m scripts.seed
 
 Esto crea todas las tablas y llena la base con empleados, marcaciones y usuarios de ejemplo.
 
-> ⚠️ Este comando **borra todo** lo que haya en la base y la vuelve a llenar. Úselo solo la primera vez o cuando quiera reiniciar los datos.
+> Este comando **borra todo** lo que haya en la base y la vuelve a llenar. Úselo solo la primera vez o cuando quiera reiniciar los datos.
 
 ---
 
@@ -212,7 +212,7 @@ npm start
 
 Cuando diga `Compiled successfully` / `Local: http://localhost:4200/`, abra en el navegador:
 
-### 👉 http://localhost:4200
+### http://localhost:4200
 
 Si el puerto 4200 está ocupado, Angular pregunta si quiere usar otro: responda `Y` (quedará en http://localhost:4201, que también está permitido).
 
