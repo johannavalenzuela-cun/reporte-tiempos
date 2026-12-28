@@ -1,0 +1,70 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.6 Chrome/144.0.7559.236 Electron/40.8.4 Safari/537.36" version="29.6.6">
+  <diagram id="arquitectura" name="Arquitectura">
+    <mxGraphModel dx="1426" dy="841" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="950" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="gcp" parent="1" style="rounded=1;arcSize=6;html=1;fillColor=#F3F7FD;strokeColor=#4285F4;dashed=1;dashPattern=6 4;strokeWidth=1.2;align=left;verticalAlign=top;spacingLeft=10;spacingTop=2;fontSize=12;fontStyle=1;fontColor=#3367D6;" value="Google Cloud us-east4" vertex="1">
+          <mxGeometry height="124" width="886" x="30" y="226" as="geometry" />
+        </mxCell>
+        <mxCell id="usuarios" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9FB3CC;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=78;shadow=1;" value="&lt;b style=&quot;font-size:16px;color:#1B365D&quot;&gt;Usuarios&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444&quot;&gt;Navegador y celular&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="306" x="320" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="usuarios_ic" parent="1" style="shape=mxgraph.gcp2.users;html=1;fillColor=#5F6368;strokeColor=none;aspect=fixed;" value="" vertex="1">
+          <mxGeometry height="32" width="50" x="338" y="49" as="geometry" />
+        </mxCell>
+        <mxCell id="firebase" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9FB3CC;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=78;shadow=1;" value="&lt;b style=&quot;font-size:16px;color:#1B365D&quot;&gt;Firebase Hosting&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444&quot;&gt;Angular 17 · HTTPS&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="316" x="315" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="firebase_ic" parent="1" style="shape=mxgraph.gcp2.website;html=1;fillColor=#F57C00;strokeColor=none;aspect=fixed;" value="" vertex="1">
+          <mxGeometry height="41" width="42" x="337" y="147.5" as="geometry" />
+        </mxCell>
+        <mxCell id="cloudrun" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9FB3CC;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=78;shadow=1;" value="&lt;b style=&quot;font-size:16px;color:#1B365D&quot;&gt;Cloud Run&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444&quot;&gt;FastAPI - Docker&lt;/span&gt;" vertex="1">
+          <mxGeometry height="82" width="316" x="315" y="254" as="geometry" />
+        </mxCell>
+        <mxCell id="cloudrun_ic" parent="1" style="shape=mxgraph.gcp2.cloud_run;html=1;fillColor=#4285F4;strokeColor=none;aspect=fixed;" value="" vertex="1">
+          <mxGeometry height="44" width="50" x="333" y="273" as="geometry" />
+        </mxCell>
+        <mxCell id="artifact" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9FB3CC;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=78;shadow=1;" value="&lt;b style=&quot;font-size:16px;color:#1B365D&quot;&gt;Artifact Registry&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444&quot;&gt;Imagen v1&lt;/span&gt;" vertex="1">
+          <mxGeometry height="82" width="214" x="48" y="254" as="geometry" />
+        </mxCell>
+        <mxCell id="artifact_ic" parent="1" style="shape=mxgraph.gcp2.container_registry;html=1;fillColor=#4285F4;strokeColor=none;aspect=fixed;" value="" vertex="1">
+          <mxGeometry height="44" width="50" x="66" y="273" as="geometry" />
+        </mxCell>
+        <mxCell id="secret" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9FB3CC;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=78;shadow=1;" value="&lt;b style=&quot;font-size:16px;color:#1B365D&quot;&gt;Secret Manager&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444&quot;&gt;DATABASE_URL&lt;br&gt;SECRET_KEY&lt;/span&gt;" vertex="1">
+          <mxGeometry height="82" width="214" x="684" y="254" as="geometry" />
+        </mxCell>
+        <mxCell id="secret_ic" parent="1" style="shape=mxgraph.gcp2.key_management_service;html=1;fillColor=#4285F4;strokeColor=none;aspect=fixed;" value="" vertex="1">
+          <mxGeometry height="44" width="50" x="702" y="273" as="geometry" />
+        </mxCell>
+        <mxCell id="neon" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9FB3CC;strokeWidth=1.5;align=left;verticalAlign=middle;spacingLeft=78;shadow=1;" value="&lt;b style=&quot;font-size:16px;color:#1B365D&quot;&gt;Neon PostgreSQL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444&quot;&gt;Persistencia - conexión TLS&lt;/span&gt;" vertex="1">
+          <mxGeometry height="82" width="316" x="315" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="neon_ic" parent="1" style="shape=cylinder3;size=7;html=1;fillColor=#12A37F;strokeColor=#FFFFFF;strokeWidth=1.5;" value="" vertex="1">
+          <mxGeometry height="44" width="36" x="350" y="409" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="usuarios" style="endArrow=block;endFill=1;html=1;strokeColor=#2E4A6E;strokeWidth=1.6;fontSize=12;fontColor=#333333;labelBackgroundColor=none;align=left;" target="firebase" value="HTTPS">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="firebase" style="endArrow=block;endFill=1;html=1;strokeColor=#2E4A6E;strokeWidth=1.6;fontSize=12;fontColor=#333333;labelBackgroundColor=none;align=left;" target="cloudrun" value="/api/**">
+          <mxGeometry relative="1" x="-0.55" as="geometry">
+            <mxPoint x="12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="artifact" style="endArrow=block;endFill=1;html=1;strokeColor=#2E4A6E;strokeWidth=1.6;fontSize=12;fontColor=#333333;labelBackgroundColor=#FFFFFF;" target="cloudrun" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="secret" style="endArrow=block;endFill=1;html=1;strokeColor=#2E4A6E;strokeWidth=1.6;fontSize=12;fontColor=#333333;labelBackgroundColor=#FFFFFF;" target="cloudrun" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="cloudrun" style="endArrow=block;endFill=1;html=1;strokeColor=#2E4A6E;strokeWidth=1.6;fontSize=12;fontColor=#333333;labelBackgroundColor=none;align=left;" target="neon" value="SQL - TLS">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

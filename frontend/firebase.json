@@ -5,7 +5,7 @@
     "rewrites": [
       {
         "source": "/api/**",
-        "run": { "serviceId": "tempocheck-api", "region": "us-east1" }
+        "run": { "serviceId": "tempocheck-api", "region": "us-east4" }
       },
       { "source": "**", "destination": "/index.html" }
     ]
