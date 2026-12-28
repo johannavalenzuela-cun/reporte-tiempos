@@ -1,0 +1,3104 @@
+{
+  "info": {
+    "name": "TempoCheck QA - develop - 56 peticiones",
+    "description": "Base de pruebas. Complete clave_admin, clave_supervisor y clave_empleado en valores locales. No publique contraseñas ni tokens. Ejecutar secuencialmente con No Environment, una iteración. IDs base 1/1/1/4 de datos semilla ajustables. Usa empleado temporal para marcaciones. Las pruebas no ejecutadas no cuentan como aprobadas.\nVersión de entrega: configure las claves solo en valores locales; ajuste usuario_admin a la capitalización de su cuenta (en la ejecución manual se utilizó Admin). Ejecute exclusivamente contra una base de pruebas con respaldo. Las respuestas y los resultados de ejecución se documentan por separado en Evidencias_QA. La petición 28 mantiene id_empleado y qa_fecha dinámicos (qa_fecha se genera en la petición 20, dos días antes de su ejecución en UTC); durante la ejecución manual se utilizó el ID temporal de esa sesión y una fecha anterior a la marcación APP. No fijar IDs de ejecuciones anteriores. Los reportes conservan noviembre de 2026, correspondiente a los datos de prueba; ajustar si cambia el conjunto de datos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "usuario_admin",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "usuario_supervisor",
+      "value": "cmendoza",
+      "type": "string"
+    },
+    {
+      "key": "usuario_empleado",
+      "value": "aperez",
+      "type": "string"
+    },
+    {
+      "key": "clave_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clave_supervisor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clave_empleado",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_supervisor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_empleado",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_qa",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_cargo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_centro_costo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_empleado",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_marcacion",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_app",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_festivo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qa_cargo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qa_centro",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qa_documento",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qa_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qa_username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qa_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qa_fecha",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "qa_festivo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cargo_base",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "centro_base",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "empleado_base",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "empleado_reporte",
+      "value": "4",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Salud y autenticación",
+      "item": [
+        {
+          "name": "01 - GET - Estado del servidor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base}}/api/health",
+            "description": "API-01 | Estado del servidor. HTTP esperado: 200. Caso original 1. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (const k of [\"token_admin\",\"token_supervisor\",\"token_empleado\",\"token_qa\",\"id_cargo\",\"id_centro_costo\",\"id_empleado\",\"id_app\",\"id_marcacion\",\"id_festivo\",\"qa_festivo\"]) pm.collectionVariables.unset(k);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "02 - POST - Login administrador RRHH",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base}}/api/auth/login",
+            "description": "API-02 | Login administrador RRHH. HTTP esperado: 200. Caso original 2. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_admin}}\",\n  \"password\": \"{{clave_admin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"token_admin\");",
+                  "",
+                  "if (!pm.collectionVariables.get(\"clave_admin\")) { pm.test(\"Prerequisito: clave_admin\", () => { throw new Error(\"Falta clave_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta clave_admin\"); }",
+                  "if (!pm.collectionVariables.get(\"usuario_admin\")) { pm.test(\"Prerequisito: usuario_admin\", () => { throw new Error(\"Falta usuario_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta usuario_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) { pm.test(\"Token valido\", () => { const j = pm.response.json(); pm.expect(j.access_token).to.be.a(\"string\").and.not.empty; pm.collectionVariables.set(\"token_admin\", j.access_token); }); }",
+                  "if (pm.response.code === 200) pm.test(\"Rol correcto\", () => pm.expect(pm.response.json().usuario.rol).to.eql(\"RRHH\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "03 - POST - Login supervisor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base}}/api/auth/login",
+            "description": "API-03 | Login supervisor. HTTP esperado: 200. Caso original 3. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_supervisor}}\",\n  \"password\": \"{{clave_supervisor}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"token_supervisor\");",
+                  "",
+                  "if (!pm.collectionVariables.get(\"clave_supervisor\")) { pm.test(\"Prerequisito: clave_supervisor\", () => { throw new Error(\"Falta clave_supervisor; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta clave_supervisor\"); }",
+                  "if (!pm.collectionVariables.get(\"usuario_supervisor\")) { pm.test(\"Prerequisito: usuario_supervisor\", () => { throw new Error(\"Falta usuario_supervisor; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta usuario_supervisor\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) { pm.test(\"Token valido\", () => { const j = pm.response.json(); pm.expect(j.access_token).to.be.a(\"string\").and.not.empty; pm.collectionVariables.set(\"token_supervisor\", j.access_token); }); }",
+                  "if (pm.response.code === 200) pm.test(\"Rol correcto\", () => pm.expect(pm.response.json().usuario.rol).to.eql(\"SUPERVISOR\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "04 - POST - Login empleado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base}}/api/auth/login",
+            "description": "API-04 | Login empleado. HTTP esperado: 200. Caso original 4. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_empleado}}\",\n  \"password\": \"{{clave_empleado}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"token_empleado\");",
+                  "",
+                  "if (!pm.collectionVariables.get(\"clave_empleado\")) { pm.test(\"Prerequisito: clave_empleado\", () => { throw new Error(\"Falta clave_empleado; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta clave_empleado\"); }",
+                  "if (!pm.collectionVariables.get(\"usuario_empleado\")) { pm.test(\"Prerequisito: usuario_empleado\", () => { throw new Error(\"Falta usuario_empleado; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta usuario_empleado\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) { pm.test(\"Token valido\", () => { const j = pm.response.json(); pm.expect(j.access_token).to.be.a(\"string\").and.not.empty; pm.collectionVariables.set(\"token_empleado\", j.access_token); }); }",
+                  "if (pm.response.code === 200) pm.test(\"Rol correcto\", () => pm.expect(pm.response.json().usuario.rol).to.eql(\"EMPLEADO\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "05 - GET - Consultar usuario autenticado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/auth/me",
+            "description": "API-05 | Consultar usuario autenticado. HTTP esperado: 200. Caso original 5. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"rol coincide\", () => pm.expect(String(pm.response.json().rol)).to.eql(pm.variables.replaceIn(\"RRHH\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Cargos",
+      "item": [
+        {
+          "name": "06 - GET - Listar cargos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/cargos",
+            "description": "API-06 | Listar cargos. HTTP esperado: 200. Caso original 6. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "07 - GET - Consultar cargo 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/cargos/{{cargo_base}}",
+            "description": "API-07 | Consultar cargo 1. HTTP esperado: 200. Caso original 7. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"cargo_base\")) { pm.test(\"Prerequisito: cargo_base\", () => { throw new Error(\"Falta cargo_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta cargo_base\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "08 - POST - Crear cargo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/cargos",
+            "description": "API-08 | Crear cargo. HTTP esperado: 201. Caso original 8. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{qa_cargo}}\",\n  \"area\": \"Finanzas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"id_cargo\");",
+                  "pm.collectionVariables.set(\"qa_cargo\", \"Cargo QA \" + Date.now() + \"-\" + Math.floor(Math.random()*10000));",
+                  "if (!pm.collectionVariables.get(\"qa_cargo\")) { pm.test(\"Prerequisito: qa_cargo\", () => { throw new Error(\"Falta qa_cargo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_cargo\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "if ([201].includes(pm.response.code)) { pm.test(\"ID del registro creado\", () => { const j = pm.response.json(); pm.expect(j.id).to.be.a(\"number\").above(0); pm.collectionVariables.set(\"id_cargo\", String(j.id)); }); }",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"nombre coincide\", () => pm.expect(String(pm.response.json().nombre)).to.eql(pm.variables.replaceIn(\"{{qa_cargo}}\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "09 - PUT - Actualizar cargo creado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/cargos/{{id_cargo}}",
+            "description": "API-09 | Actualizar cargo creado. HTTP esperado: 200. Caso original 9. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{qa_cargo}} Senior\",\n  \"area\": \"Finanzas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_cargo\")) { pm.test(\"Prerequisito: id_cargo\", () => { throw new Error(\"Falta id_cargo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_cargo\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_cargo\")) { pm.test(\"Prerequisito: qa_cargo\", () => { throw new Error(\"Falta qa_cargo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_cargo\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"nombre coincide\", () => pm.expect(String(pm.response.json().nombre)).to.eql(pm.variables.replaceIn(\"{{qa_cargo}} Senior\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "10 - DELETE - Eliminar cargo creado",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/cargos/{{id_cargo}}",
+            "description": "API-10 | Eliminar cargo creado. HTTP esperado: 204. Caso original 10. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_cargo\")) { pm.test(\"Prerequisito: id_cargo\", () => { throw new Error(\"Falta id_cargo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_cargo\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 204\", () => pm.expect([204]).to.include(pm.response.code));",
+                  "if (pm.response.code === 204) pm.test(\"Sin contenido\", () => pm.expect(pm.response.text()).to.eql(\"\"));",
+                  "if (pm.response.code === 204) pm.collectionVariables.unset(\"id_cargo\");"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Centros de costo",
+      "item": [
+        {
+          "name": "11 - GET - Listar centros de costo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/centros-costo",
+            "description": "API-11 | Listar centros de costo. HTTP esperado: 200. Caso original 11. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "12 - GET - Consultar centro de costo 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/centros-costo/{{centro_base}}",
+            "description": "API-12 | Consultar centro de costo 1. HTTP esperado: 200. Caso original 12. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"centro_base\")) { pm.test(\"Prerequisito: centro_base\", () => { throw new Error(\"Falta centro_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta centro_base\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "13 - POST - Crear centro de costo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/centros-costo",
+            "description": "API-13 | Crear centro de costo. HTTP esperado: 201. Caso original 13. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{qa_centro}}\",\n  \"nombre\": \"Centro QA {{qa_centro}}\",\n  \"descripcion\": \"Registro temporal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"id_centro_costo\");",
+                  "pm.collectionVariables.set(\"qa_centro\", \"QA-\" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random()*1000));",
+                  "if (!pm.collectionVariables.get(\"qa_centro\")) { pm.test(\"Prerequisito: qa_centro\", () => { throw new Error(\"Falta qa_centro; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_centro\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "if ([201].includes(pm.response.code)) { pm.test(\"ID del registro creado\", () => { const j = pm.response.json(); pm.expect(j.id).to.be.a(\"number\").above(0); pm.collectionVariables.set(\"id_centro_costo\", String(j.id)); }); }",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"codigo coincide\", () => pm.expect(String(pm.response.json().codigo)).to.eql(pm.variables.replaceIn(\"{{qa_centro}}\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "14 - PUT - Actualizar centro creado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/centros-costo/{{id_centro_costo}}",
+            "description": "API-14 | Actualizar centro creado. HTTP esperado: 200. Caso original 14. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{qa_centro}}\",\n  \"nombre\": \"Centro QA actualizado\",\n  \"descripcion\": \"Registro temporal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_centro_costo\")) { pm.test(\"Prerequisito: id_centro_costo\", () => { throw new Error(\"Falta id_centro_costo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_centro_costo\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_centro\")) { pm.test(\"Prerequisito: qa_centro\", () => { throw new Error(\"Falta qa_centro; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_centro\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"nombre coincide\", () => pm.expect(String(pm.response.json().nombre)).to.eql(pm.variables.replaceIn(\"Centro QA actualizado\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "15 - DELETE - Eliminar centro creado",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/centros-costo/{{id_centro_costo}}",
+            "description": "API-15 | Eliminar centro creado. HTTP esperado: 204. Caso original 15. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_centro_costo\")) { pm.test(\"Prerequisito: id_centro_costo\", () => { throw new Error(\"Falta id_centro_costo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_centro_costo\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 204\", () => pm.expect([204]).to.include(pm.response.code));",
+                  "if (pm.response.code === 204) pm.test(\"Sin contenido\", () => pm.expect(pm.response.text()).to.eql(\"\"));",
+                  "if (pm.response.code === 204) pm.collectionVariables.unset(\"id_centro_costo\");"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Empleados",
+      "item": [
+        {
+          "name": "16 - GET - Listar empleados",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/empleados",
+            "description": "API-16 | Listar empleados. HTTP esperado: 200. Caso original 16. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "17 - GET - Buscar empleados por Laura",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/empleados?q=laura",
+            "description": "API-17 | Buscar empleados por Laura. HTTP esperado: 200. Caso original 17. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "18 - GET - Listar jefes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/empleados/jefes",
+            "description": "API-18 | Listar jefes. HTTP esperado: 200. Caso original 18. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "19 - GET - Consultar empleado 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/empleados/{{empleado_base}}",
+            "description": "API-19 | Consultar empleado 1. HTTP esperado: 200. Caso original 19. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"empleado_base\")) { pm.test(\"Prerequisito: empleado_base\", () => { throw new Error(\"Falta empleado_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta empleado_base\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "20 - POST - Crear empleado con acceso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/empleados",
+            "description": "API-20 | Crear empleado con acceso. HTTP esperado: 201. Caso original 20. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"{{qa_documento}}\",\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Postman QA\",\n  \"email\": \"{{qa_email}}\",\n  \"telefono\": \"3001234567\",\n  \"fecha_ingreso\": \"{{qa_fecha}}\",\n  \"cargo_id\": {{cargo_base}},\n  \"centro_costo_id\": {{centro_base}},\n  \"jefe_id\": null,\n  \"acceso\": {\n    \"username\": \"{{qa_username}}\",\n    \"password\": \"{{qa_password}}\",\n    \"rol\": \"EMPLEADO\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"id_empleado\");",
+                  "const s = Date.now().toString(36) + Math.floor(Math.random()*100000).toString(36);",
+                  "pm.collectionVariables.set(\"qa_documento\", String(Date.now()).slice(-10)+String(Math.floor(Math.random()*100)).padStart(2,\"0\"));",
+                  "pm.collectionVariables.set(\"qa_email\", \"qa.\"+s+\"@example.com\");",
+                  "pm.collectionVariables.set(\"qa_username\", \"qa_\"+s);",
+                  "pm.collectionVariables.set(\"qa_password\", \"QA-\"+s+\"-Aa9!\");",
+                  "pm.collectionVariables.set(\"qa_fecha\", new Date(Date.now()-2*86400000).toISOString().slice(0,10));",
+                  "if (!pm.collectionVariables.get(\"cargo_base\")) { pm.test(\"Prerequisito: cargo_base\", () => { throw new Error(\"Falta cargo_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta cargo_base\"); }",
+                  "if (!pm.collectionVariables.get(\"centro_base\")) { pm.test(\"Prerequisito: centro_base\", () => { throw new Error(\"Falta centro_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta centro_base\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_documento\")) { pm.test(\"Prerequisito: qa_documento\", () => { throw new Error(\"Falta qa_documento; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_documento\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_email\")) { pm.test(\"Prerequisito: qa_email\", () => { throw new Error(\"Falta qa_email; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_email\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_fecha\")) { pm.test(\"Prerequisito: qa_fecha\", () => { throw new Error(\"Falta qa_fecha; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_fecha\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_password\")) { pm.test(\"Prerequisito: qa_password\", () => { throw new Error(\"Falta qa_password; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_password\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_username\")) { pm.test(\"Prerequisito: qa_username\", () => { throw new Error(\"Falta qa_username; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_username\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "if ([201].includes(pm.response.code)) { pm.test(\"ID del registro creado\", () => { const j = pm.response.json(); pm.expect(j.id).to.be.a(\"number\").above(0); pm.collectionVariables.set(\"id_empleado\", String(j.id)); }); }",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"documento coincide\", () => pm.expect(String(pm.response.json().documento)).to.eql(pm.variables.replaceIn(\"{{qa_documento}}\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "21 - PUT - Actualizar empleado creado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/empleados/{{id_empleado}}",
+            "description": "API-21 | Actualizar empleado creado. HTTP esperado: 200. Caso original 21. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"{{qa_documento}}\",\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Postman Editado\",\n  \"email\": \"{{qa_email}}\",\n  \"telefono\": \"3001234567\",\n  \"fecha_ingreso\": \"{{qa_fecha}}\",\n  \"cargo_id\": {{cargo_base}},\n  \"centro_costo_id\": {{centro_base}},\n  \"jefe_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"cargo_base\")) { pm.test(\"Prerequisito: cargo_base\", () => { throw new Error(\"Falta cargo_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta cargo_base\"); }",
+                  "if (!pm.collectionVariables.get(\"centro_base\")) { pm.test(\"Prerequisito: centro_base\", () => { throw new Error(\"Falta centro_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta centro_base\"); }",
+                  "if (!pm.collectionVariables.get(\"id_empleado\")) { pm.test(\"Prerequisito: id_empleado\", () => { throw new Error(\"Falta id_empleado; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_empleado\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_documento\")) { pm.test(\"Prerequisito: qa_documento\", () => { throw new Error(\"Falta qa_documento; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_documento\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_email\")) { pm.test(\"Prerequisito: qa_email\", () => { throw new Error(\"Falta qa_email; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_email\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_fecha\")) { pm.test(\"Prerequisito: qa_fecha\", () => { throw new Error(\"Falta qa_fecha; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_fecha\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"apellidos coincide\", () => pm.expect(String(pm.response.json().apellidos)).to.eql(pm.variables.replaceIn(\"Postman Editado\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "22 - POST - Login del empleado temporal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base}}/api/auth/login",
+            "description": "API-22 | Login del empleado temporal. HTTP esperado: 200. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{qa_username}}\",\n  \"password\": \"{{qa_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"token_qa\");",
+                  "",
+                  "if (!pm.collectionVariables.get(\"qa_password\")) { pm.test(\"Prerequisito: qa_password\", () => { throw new Error(\"Falta qa_password; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_password\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_username\")) { pm.test(\"Prerequisito: qa_username\", () => { throw new Error(\"Falta qa_username; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_username\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200) { pm.test(\"Token valido\", () => { const j = pm.response.json(); pm.expect(j.access_token).to.be.a(\"string\").and.not.empty; pm.collectionVariables.set(\"token_qa\", j.access_token); }); }",
+                  "if (pm.response.code===200) pm.test(\"Identidad temporal\", () => pm.expect(String(pm.response.json().usuario.empleado_id)).to.eql(pm.collectionVariables.get(\"id_empleado\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Marcaciones",
+      "item": [
+        {
+          "name": "23 - GET - Listar marcaciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones",
+            "description": "API-23 | Listar marcaciones. HTTP esperado: 200. Caso original 22. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "24 - GET - Filtrar marcaciones por empleado y fechas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones?empleado_id={{empleado_reporte}}&desde=2026-11-01&hasta=2026-11-30",
+            "description": "API-24 | Filtrar marcaciones por empleado y fechas. HTTP esperado: 200. Caso original 23. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"empleado_reporte\")) { pm.test(\"Prerequisito: empleado_reporte\", () => { throw new Error(\"Falta empleado_reporte; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta empleado_reporte\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "25 - GET - Consultar mi jornada",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_qa}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones/mi-jornada",
+            "description": "API-25 | Consultar mi jornada. HTTP esperado: 200. Caso original 24. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_qa\")) { pm.test(\"Prerequisito: token_qa\", () => { throw new Error(\"Falta token_qa; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_qa\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"siguiente_accion coincide\", () => pm.expect(String(pm.response.json().siguiente_accion)).to.eql(pm.variables.replaceIn(\"ENTRADA\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "26 - POST - Marcar entrada o salida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_qa}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones/marcar",
+            "description": "API-26 | Marcar entrada o salida. HTTP esperado: 201. Caso original 25. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"id_app\");",
+                  "",
+                  "if (!pm.collectionVariables.get(\"token_qa\")) { pm.test(\"Prerequisito: token_qa\", () => { throw new Error(\"Falta token_qa; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_qa\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "if ([201].includes(pm.response.code)) { pm.test(\"ID del registro creado\", () => { const j = pm.response.json(); pm.expect(j.id).to.be.a(\"number\").above(0); pm.collectionVariables.set(\"id_app\", String(j.id)); }); }",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"empleado_id coincide\", () => pm.expect(String(pm.response.json().empleado_id)).to.eql(pm.variables.replaceIn(\"{{id_empleado}}\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "27 - GET - Consultar marcación 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones/{{id_app}}",
+            "description": "API-27 | Consultar marcación 1. HTTP esperado: 200. Caso original 26. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_app\")) { pm.test(\"Prerequisito: id_app\", () => { throw new Error(\"Falta id_app; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_app\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "28 - POST - Crear marcación manual",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones",
+            "description": "API-28 | Crear marcación manual. HTTP esperado: 201. Caso original 27. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empleado_id\": {{id_empleado}},\n  \"fecha\": \"{{qa_fecha}}\",\n  \"hora_entrada\": \"08:00:00\",\n  \"hora_salida\": \"17:00:00\",\n  \"observacion\": \"Registro temporal QA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"id_marcacion\");",
+                  "",
+                  "if (!pm.collectionVariables.get(\"id_empleado\")) { pm.test(\"Prerequisito: id_empleado\", () => { throw new Error(\"Falta id_empleado; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_empleado\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_fecha\")) { pm.test(\"Prerequisito: qa_fecha\", () => { throw new Error(\"Falta qa_fecha; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_fecha\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "if ([201].includes(pm.response.code)) { pm.test(\"ID del registro creado\", () => { const j = pm.response.json(); pm.expect(j.id).to.be.a(\"number\").above(0); pm.collectionVariables.set(\"id_marcacion\", String(j.id)); }); }",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"empleado_id coincide\", () => pm.expect(String(pm.response.json().empleado_id)).to.eql(pm.variables.replaceIn(\"{{id_empleado}}\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "29 - PUT - Corregir marcación creada",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones/{{id_marcacion}}",
+            "description": "API-29 | Corregir marcación creada. HTTP esperado: 200. Caso original 28. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hora_entrada\": \"07:30:00\",\n  \"hora_salida\": \"17:00:00\",\n  \"observacion\": \"Correccion por olvido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_marcacion\")) { pm.test(\"Prerequisito: id_marcacion\", () => { throw new Error(\"Falta id_marcacion; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_marcacion\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"hora_entrada coincide\", () => pm.expect(String(pm.response.json().hora_entrada)).to.eql(pm.variables.replaceIn(\"07:30:00\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "30 - DELETE - Eliminar marcación creada",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones/{{id_marcacion}}",
+            "description": "API-30 | Eliminar marcación creada. HTTP esperado: 204. Caso original 29. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_marcacion\")) { pm.test(\"Prerequisito: id_marcacion\", () => { throw new Error(\"Falta id_marcacion; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_marcacion\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 204\", () => pm.expect([204]).to.include(pm.response.code));",
+                  "if (pm.response.code === 204) pm.test(\"Sin contenido\", () => pm.expect(pm.response.text()).to.eql(\"\"));",
+                  "if (pm.response.code===204) pm.collectionVariables.unset(\"id_marcacion\");"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "31 - DELETE - Eliminar marcación de entrada temporal",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones/{{id_app}}",
+            "description": "API-31 | Eliminar marcación de entrada temporal. HTTP esperado: 204. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_app\")) { pm.test(\"Prerequisito: id_app\", () => { throw new Error(\"Falta id_app; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_app\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 204\", () => pm.expect([204]).to.include(pm.response.code));",
+                  "if (pm.response.code === 204) pm.test(\"Sin contenido\", () => pm.expect(pm.response.text()).to.eql(\"\"));",
+                  "if (pm.response.code===204) pm.collectionVariables.unset(\"id_app\");"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Reportes",
+      "item": [
+        {
+          "name": "32 - GET - Reporte de horas - supervisor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_supervisor}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/reportes/horas?desde=2026-11-01&hasta=2026-11-30",
+            "description": "API-32 | Reporte de horas - supervisor. HTTP esperado: 200. Caso original 30. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_supervisor\")) { pm.test(\"Prerequisito: token_supervisor\", () => { throw new Error(\"Falta token_supervisor; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_supervisor\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "33 - GET - Reporte de horas incompletas - admin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/reportes/horas?desde=2026-11-01&hasta=2026-11-30&estado=INCOMPLETO",
+            "description": "API-33 | Reporte de horas incompletas - admin. HTTP esperado: 200. Caso original 31. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "34 - GET - Dashboard - admin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/reportes/dashboard",
+            "description": "API-34 | Dashboard - admin. HTTP esperado: 200. Caso original 32. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "35 - GET - Calendario de empleado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/reportes/calendario/{{empleado_reporte}}?anio=2026&mes=11",
+            "description": "API-35 | Calendario de empleado. HTTP esperado: 200. Caso original 33. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"empleado_reporte\")) { pm.test(\"Prerequisito: empleado_reporte\", () => { throw new Error(\"Falta empleado_reporte; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta empleado_reporte\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 - Festivos CRUD y alternos",
+      "item": [
+        {
+          "name": "36 - GET - Listar festivos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/festivos?anio=2099",
+            "description": "API-36 | Listar festivos. HTTP esperado: 200. Caso original 34. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"qa_festivo\");",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code===200) pm.test(\"Filtro anual y fecha disponible\", () => { const list=pm.response.json(); pm.expect(list).to.be.an(\"array\"); pm.expect(list.every(x=>x.fecha.startsWith(\"2099-\"))).to.eql(true); const used=new Set(list.map(x=>x.fecha)); const day=Array.from({length:28},(_,i)=>\"2099-01-\"+String(i+1).padStart(2,\"0\")).find(x=>!used.has(x)); pm.expect(day).to.be.a(\"string\"); pm.collectionVariables.set(\"qa_festivo\",day); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "37 - POST - Crear festivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/festivos",
+            "description": "API-37 | Crear festivo. HTTP esperado: 201. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{qa_festivo}}\",\n  \"nombre\": \"Festivo QA temporal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"id_festivo\");",
+                  "",
+                  "if (!pm.collectionVariables.get(\"qa_festivo\")) { pm.test(\"Prerequisito: qa_festivo\", () => { throw new Error(\"Falta qa_festivo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_festivo\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 201\", () => pm.expect([201]).to.include(pm.response.code));",
+                  "if ([201].includes(pm.response.code)) { pm.test(\"ID del registro creado\", () => { const j = pm.response.json(); pm.expect(j.id).to.be.a(\"number\").above(0); pm.collectionVariables.set(\"id_festivo\", String(j.id)); }); }",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"fecha coincide\", () => pm.expect(String(pm.response.json().fecha)).to.eql(pm.variables.replaceIn(\"{{qa_festivo}}\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "38 - GET - Consultar festivo creado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/festivos/{{id_festivo}}",
+            "description": "API-38 | Consultar festivo creado. HTTP esperado: 200. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_festivo\")) { pm.test(\"Prerequisito: id_festivo\", () => { throw new Error(\"Falta id_festivo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_festivo\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"fecha coincide\", () => pm.expect(String(pm.response.json().fecha)).to.eql(pm.variables.replaceIn(\"{{qa_festivo}}\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "39 - POST - Rechazar fecha duplicada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/festivos",
+            "description": "API-39 | Rechazar fecha duplicada. HTTP esperado: 409. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{qa_festivo}}\",\n  \"nombre\": \"Festivo QA temporal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_festivo\")) throw new Error(\"Primero crear el festivo temporal\");",
+                  "if (!pm.collectionVariables.get(\"qa_festivo\")) { pm.test(\"Prerequisito: qa_festivo\", () => { throw new Error(\"Falta qa_festivo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_festivo\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 409\", () => pm.expect([409]).to.include(pm.response.code));",
+                  "if ([409].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "40 - POST - Rechazar fecha y nombre inválidos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/festivos",
+            "description": "API-40 | Rechazar fecha y nombre inválidos. HTTP esperado: 400. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"no-es-fecha\",\n  \"nombre\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "if ([400].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));",
+                  "if(pm.response.code===400) pm.test(\"Campos de validación\",()=>pm.expect(pm.response.json().errores).to.be.an(\"array\").and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "41 - POST - Empleado sin permiso para crear festivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_empleado}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/festivos",
+            "description": "API-41 | Empleado sin permiso para crear festivo. HTTP esperado: 403. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2099-12-31\",\n  \"nombre\": \"Festivo prohibido QA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_empleado\")) { pm.test(\"Prerequisito: token_empleado\", () => { throw new Error(\"Falta token_empleado; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_empleado\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 403\", () => pm.expect([403]).to.include(pm.response.code));",
+                  "if ([403].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "42 - PUT - Actualizar festivo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/festivos/{{id_festivo}}",
+            "description": "API-42 | Actualizar festivo. HTTP esperado: 200. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{qa_festivo}}\",\n  \"nombre\": \"Festivo QA editado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_festivo\")) { pm.test(\"Prerequisito: id_festivo\", () => { throw new Error(\"Falta id_festivo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_festivo\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_festivo\")) { pm.test(\"Prerequisito: qa_festivo\", () => { throw new Error(\"Falta qa_festivo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_festivo\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                  "if (pm.response.code === 200 || pm.response.code === 201) pm.test(\"nombre coincide\", () => pm.expect(String(pm.response.json().nombre)).to.eql(pm.variables.replaceIn(\"Festivo QA editado\")));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "43 - DELETE - Eliminar festivo",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/festivos/{{id_festivo}}",
+            "description": "API-43 | Eliminar festivo. HTTP esperado: 204. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_festivo\")) { pm.test(\"Prerequisito: id_festivo\", () => { throw new Error(\"Falta id_festivo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_festivo\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 204\", () => pm.expect([204]).to.include(pm.response.code));",
+                  "if (pm.response.code === 204) pm.test(\"Sin contenido\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "44 - GET - Consultar festivo eliminado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/festivos/{{id_festivo}}",
+            "description": "API-44 | Consultar festivo eliminado. HTTP esperado: 404. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_festivo\")) { pm.test(\"Prerequisito: id_festivo\", () => { throw new Error(\"Falta id_festivo; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_festivo\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 404\", () => pm.expect([404]).to.include(pm.response.code));",
+                  "if ([404].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));",
+                  "if(pm.response.code===404) pm.collectionVariables.unset(\"id_festivo\");"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 - Seguridad y validaciones",
+      "item": [
+        {
+          "name": "45 - POST - Login con contraseña incorrecta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base}}/api/auth/login",
+            "description": "API-45 | Login con contraseña incorrecta. HTTP esperado: 401. Caso original 36. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{usuario_admin}}\",\n  \"password\": \"incorrecta-QA-000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"usuario_admin\")) { pm.test(\"Prerequisito: usuario_admin\", () => { throw new Error(\"Falta usuario_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta usuario_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "if ([401].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "46 - GET - Consultar empleados sin token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base}}/api/empleados",
+            "description": "API-46 | Consultar empleados sin token. HTTP esperado: 401. Caso original 37. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 401\", () => pm.expect([401]).to.include(pm.response.code));",
+                  "if ([401].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "47 - POST - Crear cargo con rol empleado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_empleado}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/cargos",
+            "description": "API-47 | Crear cargo con rol empleado. HTTP esperado: 403. Caso original 38. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cargo prohibido QA {{$timestamp}}\",\n  \"area\": \"Pruebas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_empleado\")) { pm.test(\"Prerequisito: token_empleado\", () => { throw new Error(\"Falta token_empleado; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_empleado\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 403\", () => pm.expect([403]).to.include(pm.response.code));",
+                  "if ([403].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "48 - GET - Dashboard con rol empleado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_empleado}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/reportes/dashboard",
+            "description": "API-48 | Dashboard con rol empleado. HTTP esperado: 403. Caso original 39. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_empleado\")) { pm.test(\"Prerequisito: token_empleado\", () => { throw new Error(\"Falta token_empleado; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_empleado\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 403\", () => pm.expect([403]).to.include(pm.response.code));",
+                  "if ([403].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "49 - GET - Consultar cargo inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/cargos/-1",
+            "description": "API-49 | Consultar cargo inexistente. HTTP esperado: 404. Caso original 40. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 404\", () => pm.expect([404]).to.include(pm.response.code));",
+                  "if ([404].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "50 - POST - Crear empleado con documento duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/empleados",
+            "description": "API-50 | Crear empleado con documento duplicado. HTTP esperado: 409. Caso original 41. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"{{qa_documento}}\",\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Postman QA\",\n  \"email\": \"duplicado.{{$timestamp}}@example.com\",\n  \"telefono\": \"3001234567\",\n  \"fecha_ingreso\": \"{{qa_fecha}}\",\n  \"cargo_id\": {{cargo_base}},\n  \"centro_costo_id\": {{centro_base}},\n  \"jefe_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_empleado\")) throw new Error(\"Primero crear el empleado temporal\");",
+                  "if (!pm.collectionVariables.get(\"cargo_base\")) { pm.test(\"Prerequisito: cargo_base\", () => { throw new Error(\"Falta cargo_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta cargo_base\"); }",
+                  "if (!pm.collectionVariables.get(\"centro_base\")) { pm.test(\"Prerequisito: centro_base\", () => { throw new Error(\"Falta centro_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta centro_base\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_documento\")) { pm.test(\"Prerequisito: qa_documento\", () => { throw new Error(\"Falta qa_documento; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_documento\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_fecha\")) { pm.test(\"Prerequisito: qa_fecha\", () => { throw new Error(\"Falta qa_fecha; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_fecha\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 409\", () => pm.expect([409]).to.include(pm.response.code));",
+                  "if ([409].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "51 - POST - Crear empleado con correo inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/empleados",
+            "description": "API-51 | Crear empleado con correo inválido. HTTP esperado: 400. Caso original 42. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"987654321098\",\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Postman QA\",\n  \"email\": \"correo-malo\",\n  \"telefono\": \"3001234567\",\n  \"fecha_ingreso\": \"{{qa_fecha}}\",\n  \"cargo_id\": {{cargo_base}},\n  \"centro_costo_id\": {{centro_base}},\n  \"jefe_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"cargo_base\")) { pm.test(\"Prerequisito: cargo_base\", () => { throw new Error(\"Falta cargo_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta cargo_base\"); }",
+                  "if (!pm.collectionVariables.get(\"centro_base\")) { pm.test(\"Prerequisito: centro_base\", () => { throw new Error(\"Falta centro_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta centro_base\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_fecha\")) { pm.test(\"Prerequisito: qa_fecha\", () => { throw new Error(\"Falta qa_fecha; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_fecha\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "if ([400].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));",
+                  "if(pm.response.code===400) pm.test(\"Errores de campos\",()=>pm.expect(pm.response.json().errores).to.be.an(\"array\").and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "52 - POST - Crear empleado con fecha futura",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/empleados",
+            "description": "API-52 | Crear empleado con fecha futura. HTTP esperado: 400. Caso original 43. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"documento\": \"987654321098\",\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Postman QA\",\n  \"email\": \"futuro.{{$timestamp}}@example.com\",\n  \"telefono\": \"3001234567\",\n  \"fecha_ingreso\": \"2100-01-01\",\n  \"cargo_id\": {{cargo_base}},\n  \"centro_costo_id\": {{centro_base}},\n  \"jefe_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"cargo_base\")) { pm.test(\"Prerequisito: cargo_base\", () => { throw new Error(\"Falta cargo_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta cargo_base\"); }",
+                  "if (!pm.collectionVariables.get(\"centro_base\")) { pm.test(\"Prerequisito: centro_base\", () => { throw new Error(\"Falta centro_base; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta centro_base\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "if ([400].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "53 - POST - Crear marcación con horas invertidas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones",
+            "description": "API-53 | Crear marcación con horas invertidas. HTTP esperado: 400. Caso original 44. Ejecutar únicamente en base de pruebas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empleado_id\": {{id_empleado}},\n  \"fecha\": \"{{qa_fecha}}\",\n  \"hora_entrada\": \"17:00:00\",\n  \"hora_salida\": \"08:00:00\",\n  \"observacion\": \"Prueba de error\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_empleado\")) { pm.test(\"Prerequisito: id_empleado\", () => { throw new Error(\"Falta id_empleado; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_empleado\"); }",
+                  "if (!pm.collectionVariables.get(\"qa_fecha\")) { pm.test(\"Prerequisito: qa_fecha\", () => { throw new Error(\"Falta qa_fecha; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta qa_fecha\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "if ([400].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "54 - GET - Filtrar con rango de fechas inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/marcaciones?desde=2026-12-01&hasta=2026-11-01",
+            "description": "API-54 | Filtrar con rango de fechas inválido. HTTP esperado: 400. Caso original 45. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "if ([400].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "55 - GET - Consultar calendario con mes inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/reportes/calendario/{{empleado_reporte}}?anio=2026&mes=13",
+            "description": "API-55 | Consultar calendario con mes inválido. HTTP esperado: 400. Caso original 46. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"empleado_reporte\")) { pm.test(\"Prerequisito: empleado_reporte\", () => { throw new Error(\"Falta empleado_reporte; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta empleado_reporte\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                  "if ([400].includes(pm.response.code)) pm.test(\"Respuesta de error estructurada\", () => pm.expect(pm.response.json()).to.have.property(\"detail\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 - Limpieza final",
+      "item": [
+        {
+          "name": "56 - DELETE - Eliminar empleado creado",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/api/empleados/{{id_empleado}}",
+            "description": "API-56 | Eliminar empleado creado. HTTP esperado: 204. Caso original 35. Ejecutar únicamente en base de pruebas."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"id_empleado\")) { pm.test(\"Prerequisito: id_empleado\", () => { throw new Error(\"Falta id_empleado; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta id_empleado\"); }",
+                  "if (!pm.collectionVariables.get(\"token_admin\")) { pm.test(\"Prerequisito: token_admin\", () => { throw new Error(\"Falta token_admin; ejecutar pasos previos\"); }); if (pm.execution && pm.execution.skipRequest) pm.execution.skipRequest(); throw new Error(\"Falta token_admin\"); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado: 204\", () => pm.expect([204]).to.include(pm.response.code));",
+                  "if (pm.response.code === 204) pm.test(\"Sin contenido\", () => pm.expect(pm.response.text()).to.eql(\"\"));",
+                  "if(pm.response.code===204) {pm.collectionVariables.unset(\"id_empleado\"); pm.collectionVariables.unset(\"token_qa\"); pm.collectionVariables.unset(\"qa_password\");}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}
