@@ -24,9 +24,15 @@ El frontend (lo que se ve en el navegador) le pide los datos al backend, y el ba
 
 - El frontend está en **Firebase Hosting** y el backend en **Cloud Run** (región `us-east4`), los dos en la capa gratuita de Google Cloud. La base de datos PostgreSQL está en **Neon** (plan gratuito).
 - Firebase envía a Cloud Run todas las peticiones que empiezan por `/api` (ver `frontend/firebase.json`).
-- Usuarios para entrar a la versión publicada: **PENDIENTE**.
+- Usuarios para entrar a la versión publicada:
 
-La documentación del proyecto (requerimientos, diagramas de arquitectura y modelo de datos, colección de Postman) está en la carpeta [`docs/`](docs/).
+| Rol | Usuario | Contraseña |
+|-----|---------|------------|
+| Talento humano (RRHH) | `admin` | `tempoCheck123456780` |
+| Supervisor | `cmendoza` | `tempoCheck123456781` |
+| Empleado | `aperez` | `tempoCheck123456782` |
+
+La documentación del proyecto (requerimientos, diagramas de arquitectura y modelo de datos, colección de Postman, matriz de pruebas y evidencias en `Evidencias_QA.zip`) está en la carpeta [`docs/`](docs/).
 
 ---
 
@@ -241,11 +247,11 @@ Estas mismas pruebas corren solas en GitHub (pestaña **Actions**) cada vez que 
 
 ### Pruebas de la API con Postman
 
-La colección y los entornos están en `docs/Postman/`: **PENDIENTE** (nombre de los archivos).
+La colección está en `docs/Postman/TempoCheck_QA_56_Peticiones_Entrega.postman_collection.json` (56 peticiones).
 
-1. En Postman: **Import** y elegir la colección y los dos entornos (`Local` y `Nube`).
-2. Arriba a la derecha, elegir el entorno: `Local` para `http://localhost:8000/api` o `Nube` para la versión publicada.
-3. Clic derecho en la colección → **Run collection** → **Run**. Cada petición tiene sus aserciones en la pestaña **Tests**.
+1. En Postman: **Import** y elegir el archivo de la colección.
+2. En la colección, pestaña **Variables**, poner en `base` la dirección de la API: `http://localhost:8000` o `https://tempocheck-api-661565777401.us-east4.run.app`, y escribir las contraseñas en `clave_admin`, `clave_supervisor` y `clave_empleado`.
+3. Clic derecho en la colección → **Run collection** → **Run**, sin entorno y con una sola iteración. Cada petición tiene sus aserciones en la pestaña **Tests**, y los datos de prueba que se crean se borran al final.
 
 ### Pruebas de interfaz con Playwright
 
