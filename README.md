@@ -34,6 +34,13 @@ El frontend (lo que se ve en el navegador) le pide los datos al backend, y el ba
 
 La documentación del proyecto (requerimientos, diagramas de arquitectura y modelo de datos, colección de Postman, matriz de pruebas y evidencias en `Evidencias_QA.zip`) está en la carpeta [`docs/`](docs/).
 
+## Entrega del proyecto
+
+| Qué | Enlace |
+|-----|--------|
+| Documento final (PDF) | [docs/Final Proyecto ACA.pdf](docs/Final%20Proyecto%20ACA.pdf) |
+| Video de sustentación | https://drive.google.com/file/d/1rcJROjE9TuHrF3dSWrWk5FQZz7ANf8Ic/view?usp=sharing |
+
 ---
 
 ## Paso 1. Instalar los programas (solo la primera vez)
