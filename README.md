@@ -34,6 +34,13 @@ El frontend (lo que se ve en el navegador) le pide los datos al backend, y el ba
 
 La documentación del proyecto (requerimientos, diagramas de arquitectura y modelo de datos, colección de Postman, matriz de pruebas y evidencias en `Evidencias_QA.zip`) está en la carpeta [`docs/`](docs/).
 
+## Entrega del proyecto
+
+| Qué | Enlace |
+|-----|--------|
+| Documento final (PDF) | [docs/Final Proyecto ACA.pdf](docs/Final%20Proyecto%20ACA.pdf) |
+| Video de sustentación | https://drive.google.com/file/d/1rcJROjE9TuHrF3dSWrWk5FQZz7ANf8Ic/view?usp=sharing |
+
 ---
 
 ## Paso 1. Instalar los programas (solo la primera vez)
@@ -132,7 +139,7 @@ pip install -r requirements-dev.txt
 cp .env.example .env
 ```
 
-> ⚠️ El paso 4 (`cp .env.example .env`) solo se hace **una vez**. Si lo repite, se borra la configuración que ya tenía.
+> El paso 4 (`cp .env.example .env`) solo se hace **una vez**. Si lo repite, se borra la configuración que ya tenía.
 
 ### Configurar el archivo `.env`
 
@@ -170,7 +177,7 @@ python -m scripts.seed
 
 Esto crea todas las tablas y llena la base con empleados, marcaciones y usuarios de ejemplo.
 
-> ⚠️ Este comando **borra todo** lo que haya en la base y la vuelve a llenar. Úselo solo la primera vez o cuando quiera reiniciar los datos.
+> Este comando **borra todo** lo que haya en la base y la vuelve a llenar. Úselo solo la primera vez o cuando quiera reiniciar los datos.
 
 ---
 
@@ -212,7 +219,7 @@ npm start
 
 Cuando diga `Compiled successfully` / `Local: http://localhost:4200/`, abra en el navegador:
 
-### 👉 http://localhost:4200
+### http://localhost:4200
 
 Si el puerto 4200 está ocupado, Angular pregunta si quiere usar otro: responda `Y` (quedará en http://localhost:4201, que también está permitido).
 
