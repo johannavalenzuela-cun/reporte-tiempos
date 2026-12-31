@@ -39,7 +39,7 @@ La documentación del proyecto (requerimientos, diagramas de arquitectura y mode
 | Qué | Enlace |
 |-----|--------|
 | Documento final (PDF) | [docs/Final Proyecto ACA.pdf](docs/Final%20Proyecto%20ACA.pdf) |
-| Video de sustentación | https://drive.google.com/file/d/1rcJROjE9TuHrF3dSWrWk5FQZz7ANf8Ic/view?usp=sharing |
+| Video de sustentación | https://youtu.be/mchfFj7j6yw |
 
 ---
 
